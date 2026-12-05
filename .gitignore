@@ -13,6 +13,6 @@ desktop.ini
 *.sublime-project
 *.sublime-workspace
 
-# Large uploads (optional - comment if you want sample uploads tracked)
-# uploads/*
-# !uploads/.gitkeep
+# Uploaded user files (keep folder via .gitkeep, hide all uploads from Git)
+uploads/*
+!uploads/.gitkeep
