@@ -1,6 +1,7 @@
 <?php
 // register.php
 require 'config.php';
+require_once 'validation_helper.php';
 
 // If already logged in
 if (isset($_SESSION['user_id'])) {
@@ -9,19 +10,29 @@ if (isset($_SESSION['user_id'])) {
 }
 
 $err = "";
+$countryRules = get_country_phone_rules();
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $name    = trim($_POST['name'] ?? '');
-    $email   = trim($_POST['email'] ?? '');
-    $pass    = $_POST['password'] ?? '';
-    $phone   = trim($_POST['phone'] ?? '');
-    $address = trim($_POST['address'] ?? '');
+    $name         = trim($_POST['name'] ?? '');
+    $email        = trim($_POST['email'] ?? '');
+    $pass         = $_POST['password'] ?? '';
+    $country_code = trim($_POST['country_code'] ?? '+91');
+    $raw_phone    = trim($_POST['phone'] ?? '');
+    $address      = trim($_POST['address'] ?? '');
 
-    if ($name === "" || $email === "" || $pass === "") {
+    $pwdErr = validate_strong_password($pass);
+    $phoneRes = validate_country_phone($country_code, $raw_phone);
+
+    if ($name === "" || $email === "" || $pass === "" || $raw_phone === "") {
         $err = "❌ Please fill all required fields";
+    } elseif ($pwdErr !== null) {
+        $err = "❌ " . $pwdErr;
+    } elseif (!$phoneRes['ok']) {
+        $err = "❌ " . $phoneRes['error'];
     } else {
+        $phone = $phoneRes['formatted'];
 
         // Check if email already exists
         $chk = $mysqli->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
@@ -83,6 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/form-validation.js" defer></script>
 </head>
 <body>
   <div class="center" style="min-height:100vh; padding:28px 14px;">
@@ -99,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
       <?php endif; ?>
 
-      <form method="post" style="margin-top:6px;">
+      <form method="post" style="margin-top:6px;" data-validate-auth="1">
         <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Full Name *</label>
         <input class="input" type="text" name="name" placeholder="John Doe" required />
 
@@ -107,10 +119,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input class="input" type="email" name="email" placeholder="name@example.com" required />
 
         <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Password *</label>
-        <input class="input" type="password" name="password" placeholder="Create password" required />
+        <input class="input" type="password" name="password" placeholder="Create strong password" data-strong-password="1" required />
 
-        <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Phone Number</label>
-        <input class="input" type="text" name="phone" placeholder="+91 9876543210" />
+        <div data-country-phone-group="1">
+          <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Mobile Number (Country Format) *</label>
+          <div style="display:flex;gap:8px;align-items:flex-start;">
+            <select name="country_code" class="input" style="width:44%;margin-bottom:4px;" required>
+              <?php foreach ($countryRules as $code => $r): ?>
+                <option value="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($r['label']) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <input class="input" type="text" name="phone" style="width:56%;margin-bottom:4px;" required />
+          </div>
+          <div class="js-phone-hint" style="font-size:11.5px;color:var(--text-muted);margin-bottom:12px;"></div>
+        </div>
 
         <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Address</label>
         <textarea class="input" name="address" placeholder="City, State" rows="2"></textarea>

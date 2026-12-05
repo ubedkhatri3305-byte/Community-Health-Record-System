@@ -1,9 +1,11 @@
 <?php
 require 'config.php';
 require_once 'token_helper.php';
+require_once 'validation_helper.php';
 ensure_logged_in();
 ensure_role('patient');
 ensure_token_schema($mysqli);
+ensure_doctor_pic_schema($mysqli);
 
 $user = current_user($mysqli);
 $msg = "";
@@ -116,10 +118,22 @@ if ($lat && $lng) {
 
 /* ================= DOCTORS ================= */
 $doctors = $mysqli->query("
-SELECT id, name, hospital_id 
-FROM users 
-WHERE role='doctor'
+    SELECT
+        u.id,
+        u.name,
+        u.hospital_id,
+        COALESCE(NULLIF(dp.specialization, ''), u.specialization, 'General Physician') AS specialization,
+        COALESCE(dp.qualification, '') AS qualification,
+        COALESCE(NULLIF(dp.profile_pic, ''), 'assets/images/logo.png') AS profile_pic
+    FROM users u
+    LEFT JOIN doctor_profiles dp ON dp.doctor_id = u.id
+    WHERE u.role = 'doctor'
+    ORDER BY u.name ASC
 ");
+$doctorRows = [];
+while ($d = $doctors->fetch_assoc()) {
+    $doctorRows[] = $d;
+}
 ?>
 
 <!doctype html>
@@ -210,19 +224,48 @@ style="border:1px solid #ccc;border-radius:8px;max-height:200px;overflow-y:auto;
 </button>
 
 <!-- �👨‍⚕️ DOCTOR -->
+<!-- DOCTOR SWIPE CAROUSEL & SELECT -->
+<div class="doc-carousel-wrap" id="doctor_carousel_wrap" style="display:none;">
+    <div class="doc-carousel-header">
+        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);">Swipe &amp; Select Doctor</label>
+        <div class="doc-carousel-nav">
+            <button type="button" class="doc-nav-btn" onclick="scrollDocCarousel(-190)" aria-label="Previous doctor">‹</button>
+            <button type="button" class="doc-nav-btn" onclick="scrollDocCarousel(190)" aria-label="Next doctor">›</button>
+        </div>
+    </div>
+    <div class="doc-carousel" id="doctor_carousel">
+        <?php foreach ($doctorRows as $d): ?>
+        <div class="doc-swipe-card"
+             data-id="<?= (int)$d['id'] ?>"
+             data-hospital="<?= (int)$d['hospital_id'] ?>"
+             onclick="selectDoctorCard(<?= (int)$d['id'] ?>)">
+            <img src="<?= htmlspecialchars($d['profile_pic']) ?>" alt="Dr. <?= htmlspecialchars($d['name']) ?>">
+            <div class="doc-swipe-name">Dr. <?= htmlspecialchars($d['name']) ?></div>
+            <div class="doc-swipe-spec">
+                <?= htmlspecialchars($d['specialization']) ?>
+                <?php if (!empty($d['qualification'])): ?>
+                    <br><?= htmlspecialchars($d['qualification']) ?>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <div id="no_docs_msg" style="display:none;font-size:13px;color:var(--text-muted);padding:8px 0;">No doctors registered for this hospital yet.</div>
+</div>
+
 <label>Doctor</label>
 <select name="doctor_id" id="doctor_select" class="input" required>
 <option value="">Select Doctor</option>
 
-<?php while($d = $doctors->fetch_assoc()): ?>
+<?php foreach ($doctorRows as $d): ?>
 <option 
-    value="<?= $d['id'] ?>" 
-    data-hospital="<?= $d['hospital_id'] ?>"
+    value="<?= (int)$d['id'] ?>" 
+    data-hospital="<?= (int)$d['hospital_id'] ?>"
     data-leaves='<?= json_encode($doctorLeaves[$d['id']] ?? []) ?>'
 >
-<?= $d['name'] ?>
+Dr. <?= htmlspecialchars($d['name']) ?> (<?= htmlspecialchars($d['specialization']) ?>)
 </option>
-<?php endwhile; ?>
+<?php endforeach; ?>
 
 </select>
 
@@ -306,14 +349,52 @@ function viewHospitalLocation() {
     }
 }
 
-/* FILTER DOCTORS */
+/* FILTER DOCTORS & SWIPE CAROUSEL */
 function filterDoctors(hid) {
-    let options = document.getElementById("doctor_select").options;
+    let selectEl = document.getElementById("doctor_select");
+    let options = selectEl.options;
+    selectEl.value = "";
 
     for (let i = 0; i < options.length; i++) {
         let hospital = options[i].dataset.hospital;
         options[i].style.display = (!hospital || hospital == hid) ? "" : "none";
     }
+
+    const wrap = document.getElementById("doctor_carousel_wrap");
+    const cards = document.querySelectorAll(".doc-swipe-card");
+    const noDocs = document.getElementById("no_docs_msg");
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        card.classList.remove("selected");
+        if (card.dataset.hospital == hid) {
+            card.style.display = "block";
+            visibleCount++;
+        } else {
+            card.style.display = "none";
+        }
+    });
+
+    if (wrap) {
+        wrap.style.display = hid ? "block" : "none";
+    }
+    if (noDocs) {
+        noDocs.style.display = (hid && visibleCount === 0) ? "block" : "none";
+    }
+}
+
+function selectDoctorCard(docId) {
+    const selectEl = document.getElementById("doctor_select");
+    selectEl.value = String(docId);
+    document.querySelectorAll(".doc-swipe-card").forEach(card => {
+        card.classList.toggle("selected", card.dataset.id == String(docId));
+    });
+    checkDoctorLeave();
+}
+
+function scrollDocCarousel(offset) {
+    const el = document.getElementById("doctor_carousel");
+    if (el) el.scrollBy({ left: offset, behavior: "smooth" });
 }
 
 /* ❌ LEAVE CHECK */
@@ -338,7 +419,12 @@ function checkDoctorLeave() {
     }
 }
 
-doctorSelect.addEventListener("change", checkDoctorLeave);
+doctorSelect.addEventListener("change", function () {
+    document.querySelectorAll(".doc-swipe-card").forEach(card => {
+        card.classList.toggle("selected", card.dataset.id == String(doctorSelect.value));
+    });
+    checkDoctorLeave();
+});
 dateInput.addEventListener("change", checkDoctorLeave);
 </script>
 

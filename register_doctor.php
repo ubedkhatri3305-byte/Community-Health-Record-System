@@ -1,7 +1,10 @@
 <?php
 require 'config.php';
+require_once 'validation_helper.php';
+ensure_doctor_pic_schema($mysqli);
 
 $error = "";
+$countryRules = get_country_phone_rules();
 
 /* 🔒 Only hospital can register doctor */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'hospital') {
@@ -22,17 +25,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name  = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
-    $pass  = password_hash($password, PASSWORD_DEFAULT);
-
-    $phone = trim($_POST['phone'] ?? '');
+    $country_code = trim($_POST['country_code'] ?? '+91');
+    $raw_phone    = trim($_POST['phone'] ?? '');
     $spec  = trim($_POST['specialization'] ?? '');
     $qualification = trim($_POST['qualification'] ?? '');
     $loc   = trim($_POST['location'] ?? '');
 
-    if (empty($name) || empty($email) || empty($password)) {
+    $pwdErr = validate_strong_password($password);
+    $phoneRes = validate_country_phone($country_code, $raw_phone);
+
+    if (empty($name) || empty($email) || empty($password) || empty($raw_phone)) {
         $error = "❌ Please fill all required fields!";
+    } elseif ($pwdErr !== null) {
+        $error = "❌ " . $pwdErr;
+    } elseif (!$phoneRes['ok']) {
+        $error = "❌ " . $phoneRes['error'];
     } else {
+        $phone = $phoneRes['formatted'];
+        $pass  = password_hash($password, PASSWORD_DEFAULT);
         try {
+            $profile_pic = upload_doctor_photo($_FILES['profile_pic'] ?? [], 'doc');
+
             /* CHECK EMAIL */
             $chk = $mysqli->prepare("SELECT id FROM users WHERE email=? LIMIT 1");
             $chk->bind_param("s", $email);
@@ -65,11 +78,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     /* INSERT INTO DOCTOR PROFILES */
                     $stmt_prof = $mysqli->prepare("
-                        INSERT INTO doctor_profiles (doctor_id, specialization, qualification, address)
-                        VALUES (?, ?, ?, ?)
-                        ON DUPLICATE KEY UPDATE specialization=VALUES(specialization), qualification=VALUES(qualification)
+                        INSERT INTO doctor_profiles (doctor_id, specialization, qualification, address, profile_pic)
+                        VALUES (?, ?, ?, ?, ?)
+                        ON DUPLICATE KEY UPDATE
+                            specialization=VALUES(specialization),
+                            qualification=VALUES(qualification),
+                            profile_pic=COALESCE(VALUES(profile_pic), profile_pic)
                     ");
-                    $stmt_prof->bind_param("isss", $new_doc_id, $spec, $qualification, $loc);
+                    $stmt_prof->bind_param("issss", $new_doc_id, $spec, $qualification, $loc, $profile_pic);
                     $stmt_prof->execute();
 
                     // Update qualification in users table if column exists
@@ -100,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="assets/images/logo.png">
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/form-validation.js" defer></script>
 </head>
 
 <body>
@@ -118,15 +135,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <?php endif; ?>
 
-<form method="post">
+<form method="post" enctype="multipart/form-data" data-validate-auth="1">
+
+<label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Doctor Profile Photo</label>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+    <img id="docPicPreview" src="assets/images/logo.png" alt="Doctor Preview" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #bfe3ed;">
+    <input class="input" type="file" name="profile_pic" accept="image/*" style="margin-bottom:0;" onchange="if(this.files&&this.files[0]){document.getElementById('docPicPreview').src=URL.createObjectURL(this.files[0]);}">
+</div>
 
 <input class="input" name="name" placeholder="Full Name" required>
 
 <input class="input" type="email" name="email" placeholder="Email" required>
 
-<input class="input" type="password" name="password" placeholder="Password" required>
+<input class="input" type="password" name="password" placeholder="Strong Password" data-strong-password="1" required>
 
-<input class="input" name="phone" placeholder="Phone Number" required>
+<div data-country-phone-group="1">
+    <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Mobile Number (Country Format) *</label>
+    <div style="display:flex;gap:8px;align-items:flex-start;">
+        <select name="country_code" class="input" style="width:44%;margin-bottom:4px;" required>
+            <?php foreach ($countryRules as $code => $r): ?>
+                <option value="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($r['label']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input class="input" type="text" name="phone" style="width:56%;margin-bottom:4px;" required>
+    </div>
+    <div class="js-phone-hint" style="font-size:11.5px;color:var(--text-muted);margin-bottom:12px;"></div>
+</div>
 
 <input class="input" name="specialization" placeholder="Specialization" required>
 

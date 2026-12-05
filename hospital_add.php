@@ -1,6 +1,9 @@
-<?php require 'config.php';
+<?php
+require 'config.php';
+require_once 'validation_helper.php';
 
 $msg = "";
+$countryRules = get_country_phone_rules();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -9,7 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $country = $_POST['country'];
     $state   = $_POST['state'];
     $city    = $_POST['city'];
-    $phone   = $_POST['phone'];
+    $country_code = trim($_POST['country_code'] ?? '+91');
+    $raw_phone    = trim($_POST['phone'] ?? '');
     $latitude = isset($_POST['latitude']) ? (float)$_POST['latitude'] : NULL;
     $longitude = isset($_POST['longitude']) ? (float)$_POST['longitude'] : NULL;
 
@@ -26,9 +30,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email   = trim($_POST['email']);
     $password= $_POST['password'];
 
-    if (!$type || !$name || !$country || !$state || !$city || !$phone || !$email || !$password) {
+    $pwdErr = validate_strong_password($password);
+    $phoneRes = validate_country_phone($country_code, $raw_phone);
+
+    if (!$type || !$name || !$country || !$state || !$city || !$raw_phone || !$email || !$password) {
         $msg = "❌ Please fill all fields!";
+    } elseif ($pwdErr !== null) {
+        $msg = "❌ " . $pwdErr;
+    } elseif (!$phoneRes['ok']) {
+        $msg = "❌ " . $phoneRes['error'];
     } else {
+        $phone = $phoneRes['formatted'];
 
         $stmt = $mysqli->prepare("SELECT id FROM hospitals WHERE email=?");
         $stmt->bind_param("s", $email);
@@ -76,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>Register Hospital / Laboratory</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/form-validation.js" defer></script>
 </head>
 
 <body>
@@ -91,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <?php endif; ?>
 
-<form method="post">
+<form method="post" data-validate-auth="1">
 
 <label>Register As</label>
 <select name="type" class="input" required>
@@ -106,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input class="input" name="email" type="email" required>
 
 <label>Password</label>
-<input class="input" name="password" type="password" required>
+<input class="input" name="password" type="password" placeholder="Strong Password" data-strong-password="1" required>
 
 <!-- LIVE LOCATION -->
 <button type="button" class="btn" onclick="getLocation()">📍 Use My Location</button>
@@ -126,8 +139,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <option value="">Select City</option>
 </select>
 
-<label>Phone</label>
-<input class="input" name="phone" id="phone" required>
+<div data-country-phone-group="1">
+    <label>Mobile Number (Country Format)</label>
+    <div style="display:flex;gap:8px;align-items:flex-start;">
+        <select name="country_code" id="country_code" class="input" style="width:44%;margin-bottom:4px;" required>
+            <?php foreach ($countryRules as $code => $r): ?>
+                <option value="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($r['label']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input class="input" name="phone" id="phone" style="width:56%;margin-bottom:4px;" required>
+    </div>
+    <div class="js-phone-hint" style="font-size:11.5px;color:var(--text-muted);margin-bottom:12px;"></div>
+</div>
 
 <!-- ✅ TIME INPUT (AUTO CONVERTED) -->
 <label>Opening Time</label>
@@ -185,7 +208,9 @@ function setCountry(){
 
     if(!country) return;
 
-    phone.value = locationData[country].code;
+    if (locationData[country] && document.getElementById("country_code")) {
+        document.getElementById("country_code").value = locationData[country].code;
+    }
 
     for(let s in locationData[country].states){
         state.innerHTML += `<option value="${s}">${s}</option>`;
@@ -253,7 +278,9 @@ function getLocation() {
 
                 },300);
 
-                document.getElementById("phone").value = "+91";
+                if (document.getElementById("country_code")) {
+                    document.getElementById("country_code").value = "+91";
+                }
 
                 alert("✅ Location captured! Coordinates: " + lat.toFixed(4) + ", " + lon.toFixed(4));
 

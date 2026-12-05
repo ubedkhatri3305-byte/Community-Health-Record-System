@@ -1,7 +1,9 @@
 <?php
 require 'config.php';
+require_once 'validation_helper.php';
 ensure_logged_in();
 ensure_role('doctor');
+ensure_doctor_pic_schema($mysqli);
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -48,6 +50,9 @@ if (isset($_POST['update_profile'])) {
             throw new Exception("Name and Email are required");
         }
 
+        $newPic = upload_doctor_photo($_FILES['profile_pic'] ?? [], 'doc_' . (int)$doctor['id']);
+        $picToSave = $newPic ?? ($profile['profile_pic'] ?? null);
+
         /* USERS TABLE */
         $stmt = $mysqli->prepare("
             UPDATE users SET name=?, email=?, phone=? WHERE id=?
@@ -66,10 +71,10 @@ if (isset($_POST['update_profile'])) {
             /* UPDATE */
             $stmt2 = $mysqli->prepare("
                 UPDATE doctor_profiles 
-                SET address=?, specialization=?, qualification=? 
+                SET address=?, specialization=?, qualification=?, profile_pic=? 
                 WHERE doctor_id=?
             ");
-            $stmt2->bind_param("sssi", $address, $specialization, $qualification, $doctor['id']);
+            $stmt2->bind_param("ssssi", $address, $specialization, $qualification, $picToSave, $doctor['id']);
             $stmt2->execute();
 
         } else {
@@ -77,10 +82,10 @@ if (isset($_POST['update_profile'])) {
             /* INSERT */
             $stmt2 = $mysqli->prepare("
                 INSERT INTO doctor_profiles 
-                (doctor_id, address, specialization, qualification)
-                VALUES (?, ?, ?, ?)
+                (doctor_id, address, specialization, qualification, profile_pic)
+                VALUES (?, ?, ?, ?, ?)
             ");
-            $stmt2->bind_param("isss", $doctor['id'], $address, $specialization, $qualification);
+            $stmt2->bind_param("issss", $doctor['id'], $address, $specialization, $qualification, $picToSave);
             $stmt2->execute();
         }
 
@@ -115,8 +120,8 @@ if (isset($_POST['change_password'])) {
             throw new Exception("Passwords do not match");
         }
 
-        if (strlen($new) < 6) {
-            throw new Exception("Password must be 6+ characters");
+        if ($pwdErr = validate_strong_password($new)) {
+            throw new Exception($pwdErr);
         }
 
         $hash = password_hash($new, PASSWORD_DEFAULT);
@@ -139,6 +144,7 @@ if (isset($_POST['change_password'])) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Doctor Profile - CHR</title>
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/form-validation.js" defer></script>
 </head>
 
 <body>
@@ -165,7 +171,16 @@ if (isset($_POST['change_password'])) {
 <div class="msg error"><?= $error ?></div>
 <?php endif; ?>
 
-<form method="post">
+<?php $curPic = !empty($profile['profile_pic']) ? $profile['profile_pic'] : 'assets/images/logo.png'; ?>
+<form method="post" enctype="multipart/form-data">
+
+<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+    <img id="editDocPicPreview" src="<?= htmlspecialchars($curPic) ?>" alt="Doctor Photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #bfe3ed;box-shadow:var(--shadow-sm);">
+    <div style="flex:1;">
+        <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Profile Photo</label>
+        <input class="input" type="file" name="profile_pic" accept="image/*" style="margin-bottom:0;" onchange="if(this.files&&this.files[0]){document.getElementById('editDocPicPreview').src=URL.createObjectURL(this.files[0]);}">
+    </div>
+</div>
 
 <input class="input" name="name" value="<?= htmlspecialchars($doctor['name']) ?>" placeholder="Full Name" required>
 
@@ -191,7 +206,7 @@ if (isset($_POST['change_password'])) {
 
 <input class="input" type="password" name="old_password" placeholder="Old Password" required>
 
-<input class="input" type="password" name="new_password" placeholder="New Password" required>
+<input class="input" type="password" name="new_password" placeholder="New Strong Password" data-strong-password="1" required>
 
 <input class="input" type="password" name="confirm_password" placeholder="Confirm Password" required>
 
