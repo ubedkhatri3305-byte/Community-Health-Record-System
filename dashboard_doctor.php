@@ -93,7 +93,10 @@ while ($r = $cal_res->fetch_assoc()) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doctor Dashboard - CHR</title>
 
+<meta name="theme-color" content="#3b99ae">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/pwa-prompt.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
 
 <style>

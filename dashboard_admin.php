@@ -18,7 +18,10 @@ $hospitals = $mysqli->query("
 <meta charset="utf-8">
 <title>Admin Dashboard</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b99ae">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/pwa-prompt.js" defer></script>
 </head>
 <body>
 

@@ -103,8 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <title>Login - Community Health Record System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3b99ae">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/images/logo.png">
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/pwa-prompt.js" defer></script>
 </head>
 
 <body>

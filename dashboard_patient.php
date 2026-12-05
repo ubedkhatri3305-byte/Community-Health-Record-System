@@ -115,8 +115,11 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CHR - Patient Dashboard</title>
+<meta name="theme-color" content="#3b99ae">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/images/logo.png">
 <link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/pwa-prompt.js" defer></script>
 </head>
 
 <body>
@@ -496,8 +499,18 @@ function refreshRunningTokens() {
                             stEl.textContent = 'Queue not started yet';
                         } else if (item.running_token === item.token_number) {
                             stEl.textContent = '🔔 Now Serving Your Token!';
+                            const k = 'chr_tok_now_' + item.id + '_' + item.running_token;
+                            if (!localStorage.getItem(k) && window.chrShowNotification) {
+                                localStorage.setItem(k, '1');
+                                window.chrShowNotification('🔔 Now Serving Token #' + item.token_number, 'Please proceed to Dr. ' + item.doctor_name + "'s room.", 'dashboard_patient.php');
+                            }
                         } else if (item.token_number - item.running_token === 1) {
                             stEl.textContent = '⏰ ~15 mins away (You are next!)';
+                            const k = 'chr_tok_next_' + item.id + '_' + item.running_token;
+                            if (!localStorage.getItem(k) && window.chrShowNotification) {
+                                localStorage.setItem(k, '1');
+                                window.chrShowNotification('⏰ Your Turn Is ~15 Minutes Away', 'Dr. ' + item.doctor_name + ' is serving Token #' + item.running_token + '. Your Token is #' + item.token_number + '.', 'dashboard_patient.php');
+                            }
                         } else if (item.token_number > item.running_token) {
                             stEl.textContent = '⏳ ' + (item.token_number - item.running_token) + ' patient(s) ahead';
                         } else {
