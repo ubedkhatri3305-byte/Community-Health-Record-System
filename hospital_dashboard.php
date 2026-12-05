@@ -89,6 +89,22 @@ $result = $stmt->get_result();
     </div>
 </div>
 
+<!-- HERO BANNER -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <span class="hero-badge">Hospital Portal</span>
+        <h1>Specialized Care &amp; Team</h1>
+        <p>Manage affiliated doctors, coordinate clinical departments, and keep your hospital profile updated.</p>
+        <div class="hero-actions">
+            <a href="register_doctor.php" class="btn">+ Add Doctor</a>
+            <a href="hospital_map.php?id=<?= $hospital_id ?>" class="btn btn-gray">🗺️ Map View</a>
+        </div>
+    </div>
+    <div class="hero-media">
+        <img src="assets/images/service-care.jpg" alt="Modern Hospital Suite">
+    </div>
+</div>
+
 <!-- 🔍 SEARCH -->
 <form method="get" style="display:flex;gap:10px;margin-bottom:18px;max-width:440px;">
     <input type="text" name="search" placeholder="Search doctor name..."

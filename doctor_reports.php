@@ -36,43 +36,9 @@ $patients = $stmt->get_result();
     <link rel="stylesheet" href="assets/css/styles.css">
     
     <style>
-        body {
-            font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
-            background: #f4f7fb;
-            margin: 0;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            padding: 15px;
-        }
-        
-        .topbar {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: white;
-            padding: 16px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        
         .topbar h2 {
             margin: 0;
-            font-size: 24px;
-        }
-        
-        .topbar a {
-            color: white;
-            text-decoration: none;
-            margin: 0 8px;
-        }
-        
-        .topbar a:hover {
-            text-decoration: underline;
+            font-size: 22px;
         }
         
         .search-box {
@@ -80,12 +46,7 @@ $patients = $stmt->get_result();
         }
         
         .search-box input {
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            width: 100%;
             max-width: 400px;
-            font-size: 14px;
         }
         
         .grid {
@@ -96,67 +57,63 @@ $patients = $stmt->get_result();
         }
         
         .patient-card {
-            background: white;
-            border-radius: 10px;
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255,255,255,0.95);
             padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            transition: all 0.25s ease;
             cursor: pointer;
-            border-left: 4px solid #3b82f6;
+            border-left: 4px solid var(--primary);
         }
         
         .patient-card:hover {
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            box-shadow: var(--shadow-md);
             transform: translateY(-3px);
         }
         
         .patient-name {
             font-size: 18px;
-            font-weight: bold;
-            color: #1f2937;
+            font-weight: 700;
+            color: var(--primary-dark);
             margin-bottom: 10px;
         }
         
         .patient-info {
             font-size: 13px;
-            color: #6b7280;
+            color: var(--text-muted);
             margin: 6px 0;
         }
         
         .patient-info strong {
-            color: #4b5563;
+            color: var(--text-secondary);
         }
         
         .report-count {
             display: inline-block;
-            background: #dbeafe;
-            color: #0c4a6e;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 14px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 13px;
             margin-top: 10px;
         }
         
         .btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
+            width: auto;
+            padding: 10px 18px;
             font-size: 14px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
         }
         
         .btn-primary {
-            background: #3b82f6;
+            background: var(--primary-gradient);
             color: white;
         }
         
         .btn-primary:hover {
-            background: #2563eb;
+            filter: brightness(1.06);
         }
         
         .modal {

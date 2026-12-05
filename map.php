@@ -75,24 +75,24 @@ $user = current_user($mysqli);
 }
 
 .filter-tab-btn.active-all {
-  background: #1e3a8a;
-  border-color: #1e3a8a;
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
   color: white;
-  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
+  box-shadow: 0 4px 12px rgba(20, 57, 71, 0.25);
 }
 
 .filter-tab-btn.active-hospital {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--primary);
+  border-color: var(--primary);
   color: white;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 12px rgba(59, 153, 174, 0.28);
 }
 
 .filter-tab-btn.active-lab {
-  background: #7c3aed;
-  border-color: #7c3aed;
+  background: var(--accent);
+  border-color: var(--accent);
   color: white;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+  box-shadow: 0 4px 12px rgba(44, 155, 142, 0.28);
 }
 
 .hospital-grid {

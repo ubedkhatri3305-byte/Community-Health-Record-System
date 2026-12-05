@@ -77,46 +77,9 @@ $lab_reports = $stmt_reports->get_result();
     <link rel="stylesheet" href="assets/css/styles.css">
     
     <style>
-        body {
-            font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
-            background: #f4f7fb;
-            margin: 0;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            padding: 15px;
-        }
-        
-        .topbar {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: white;
-            padding: 16px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        
         .topbar h2 {
             margin: 0;
-            font-size: 24px;
-        }
-        
-        .topbar a {
-            color: white;
-            text-decoration: none;
-            margin: 0 12px;
-            transition: all 0.3s ease;
-        }
-        
-        .topbar a:hover {
-            opacity: 0.8;
-            text-decoration: underline;
+            font-size: 22px;
         }
         
         .grid-container {
@@ -126,81 +89,71 @@ $lab_reports = $stmt_reports->get_result();
             margin-top: 20px;
         }
         
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            transition: all 0.3s ease;
-        }
-        
-        .card:hover {
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-            transform: translateY(-2px);
-        }
-        
         .card h3 {
             margin: 0 0 15px 0;
-            color: #1f2937;
+            color: var(--primary-dark);
             font-size: 18px;
-            border-bottom: 2px solid #e5e7eb;
+            border-bottom: 2px solid #e1eff4;
             padding-bottom: 10px;
         }
         
         .report-item,
         .appointment-item {
-            background: #f9fafb;
+            background: rgba(255,255,255,0.85);
             padding: 16px;
             margin-bottom: 12px;
-            border-radius: 8px;
-            border-left: 4px solid #3b82f6;
+            border-radius: var(--radius);
+            border: 1px solid #e1eff4;
+            border-left: 4px solid var(--primary);
+            transition: all 0.2s ease;
         }
         
         .report-item:hover,
         .appointment-item:hover {
-            background: #f3f4f6;
-            border-left-color: #1d4ed8;
+            background: #ffffff;
+            border-left-color: var(--primary-hover);
+            box-shadow: var(--shadow-sm);
         }
         
         .patient-info {
             margin: 10px 0;
             font-size: 14px;
-            color: #4b5563;
+            color: var(--text-secondary);
         }
         
         .patient-info strong {
-            color: #1f2937;
+            color: var(--primary-dark);
         }
         
         .test-name {
             font-size: 16px;
-            font-weight: bold;
-            color: #1f2937;
+            font-weight: 700;
+            color: var(--primary-dark);
             margin-bottom: 8px;
         }
         
         .status-badge {
             display: inline-block;
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 700;
             margin-top: 8px;
         }
         
         .status-pending {
-            background: #fef3c7;
-            color: #92400e;
+            background: var(--status-pending-bg);
+            color: var(--status-pending-text);
         }
         
         .status-accepted {
-            background: #d1fae5;
-            color: #065f46;
+            background: var(--status-accepted-bg);
+            color: var(--status-accepted-text);
         }
         
         .status-completed {
-            background: #dbeafe;
-            color: #0c4a6e;
+            background: var(--primary-light);
+            color: var(--primary-dark);
         }
         
         .action-buttons {
@@ -211,43 +164,29 @@ $lab_reports = $stmt_reports->get_result();
         }
         
         .btn {
-            padding: 8px 14px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
+            width: auto;
+            padding: 8px 16px;
             font-size: 13px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-            text-align: center;
         }
         
         .btn-primary {
-            background: #3b82f6;
+            background: var(--primary-gradient);
             color: white;
         }
         
         .btn-primary:hover {
-            background: #2563eb;
+            filter: brightness(1.06);
         }
         
         .btn-success {
-            background: #10b981;
+            background: var(--accent-gradient);
             color: white;
-        }
-        
-        .btn-success:hover {
-            background: #059669;
         }
         
         .btn-info {
-            background: #06b6d4;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
             color: white;
         }
-        
-        .btn-info:hover {
-            background: #0891b2;
         }
         
         .btn-danger {
@@ -330,6 +269,18 @@ $lab_reports = $stmt_reports->get_result();
         <div>
             <a href="edit_hospital_profile.php">⚙️ Settings</a>
             <a href="logout.php">🚪 Logout</a>
+        </div>
+    </div>
+
+    <!-- HERO BANNER -->
+    <div class="hero-banner">
+        <div class="hero-content">
+            <span class="hero-badge">Laboratory Portal</span>
+            <h1>Advanced Diagnostics</h1>
+            <p>Manage incoming lab test bookings, update diagnostic schedules, and upload verified patient reports.</p>
+        </div>
+        <div class="hero-media">
+            <img src="assets/images/service-diagnostics.jpg" alt="Diagnostic Imaging Suite">
         </div>
     </div>
 

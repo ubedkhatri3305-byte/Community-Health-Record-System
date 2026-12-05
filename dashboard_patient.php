@@ -119,6 +119,22 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
     </div>
 </div>
 
+<!-- HERO BANNER -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <span class="hero-badge">Patient Care Portal</span>
+        <h1>Your Health, Our Priority</h1>
+        <p>Compassionate care for you and your family. Manage your records, doctor appointments, lab tests, and prescriptions in one place.</p>
+        <div class="hero-actions">
+            <a href="appointments.php" class="btn">📅 Book Appointment</a>
+            <a href="find_doctor.php" class="btn btn-gray">🩺 Find Doctor</a>
+        </div>
+    </div>
+    <div class="hero-media">
+        <img src="assets/images/hero-medical.jpg" alt="Doctor consulting with patient">
+    </div>
+</div>
+
 <div class="flex-wrap" style="margin-top:18px;">
 
 <!-- LEFT SIDE -->
@@ -162,6 +178,23 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
         <div class="card-small">
             <a href="lab_booking.php">🧪<h3>Lab Test</h3></a>
         </div>
+    </div>
+</div>
+
+<!-- FEATURED SERVICES -->
+<div class="card" style="margin-top:14px;">
+    <h3 class="header-title">Featured Services</h3>
+    <div class="services-grid">
+        <a href="lab_booking.php" class="service-card">
+            <img src="assets/images/service-diagnostics.jpg" alt="Advanced Diagnostics">
+            <h4>Advanced Diagnostics</h4>
+            <p>Modern imaging &amp; laboratory test bookings.</p>
+        </a>
+        <a href="map.php" class="service-card">
+            <img src="assets/images/service-care.jpg" alt="Specialized Care">
+            <h4>Hospitals &amp; Care</h4>
+            <p>Find nearby hospitals and specialized clinics.</p>
+        </a>
     </div>
 </div>
 

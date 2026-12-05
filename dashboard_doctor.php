@@ -324,6 +324,22 @@ while ($r = $cal_res->fetch_assoc()) {
   </div>
 </div>
 
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <div class="hero-content">
+    <span class="hero-badge">Doctor Care Portal</span>
+    <h1>Compassionate Clinical Care</h1>
+    <p>Review your daily consultation schedule, manage patient appointments, and issue digital prescriptions.</p>
+    <div class="hero-actions">
+      <a href="doctor_prescriptions.php" class="btn">💊 Prescriptions</a>
+      <a href="doctor_reports.php" class="btn btn-gray">📋 Patient Reports</a>
+    </div>
+  </div>
+  <div class="hero-media">
+    <img src="assets/images/hero-medical.jpg" alt="Doctor consultation">
+  </div>
+</div>
+
 <!-- MARK LEAVE -->
 <div class="card">
 <h3>🩺 Mark Leave</h3>

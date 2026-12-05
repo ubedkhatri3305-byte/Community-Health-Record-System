@@ -34,6 +34,21 @@ $hospitals = $mysqli->query("
   </div>
 </div>
 
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <div class="hero-content">
+    <span class="hero-badge">Admin Portal</span>
+    <h1>Healthcare Network Overview</h1>
+    <p>Oversee registered hospitals, diagnostic facilities, and community health system operations.</p>
+    <div class="hero-actions">
+      <a href="hospital_add.php" class="btn">➕ Add Hospital</a>
+    </div>
+  </div>
+  <div class="hero-media">
+    <img src="assets/images/service-care.jpg" alt="Medical Facility">
+  </div>
+</div>
+
 <div style="margin-top:20px;display:flex;gap:16px;flex-wrap:wrap;">
 
 <!-- ADMIN PROFILE -->

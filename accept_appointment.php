@@ -44,39 +44,9 @@ while($l = $lres->fetch_assoc()){
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
 
 <style>
-body{
-  font-family:Segoe UI;
-  background:#f4f7fb;
-  margin:0;
-}
-
-.container{max-width:1100px;margin:auto;padding:20px}
-
-.topbar{
-  background:linear-gradient(135deg,#2563eb,#1e40af);
-  color:white;
-  padding:15px;
-  border-radius:12px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.card{
-  background:white;
-  padding:15px;
-  border-radius:12px;
-  margin-top:15px;
-  box-shadow:0 8px 20px rgba(0,0,0,0.06);
-}
-
 .btn{
-  padding:8px 12px;
-  border:none;
-  border-radius:8px;
-  background:#2563eb;
-  color:white;
-  cursor:pointer;
+  padding:8px 14px;
+  width:auto;
   margin-right:5px;
 }
 
@@ -86,17 +56,13 @@ body{
   gap:10px;
 }
 
-input{
-  padding:10px;
-  border:1px solid #ddd;
-  border-radius:8px;
-}
-
 /* CALENDAR */
 #calendar{
-  background:white;
-  padding:10px;
-  border-radius:12px;
+  background:rgba(255,255,255,0.94);
+  padding:14px;
+  border-radius:var(--radius-lg);
+  border:1px solid rgba(255,255,255,0.96);
+  box-shadow:var(--shadow);
   margin-top:20px;
 }
 
