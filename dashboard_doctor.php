@@ -320,17 +320,32 @@ while ($r = $cal_res->fetch_assoc()) {
 
 <body>
 
+<!-- DOCTOR MENU BAR DRAWER -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleDoctorSidebar(false)"></div>
+<aside class="patient-sidebar" id="doctorSidebar" aria-label="Doctor Menu">
+  <div class="sidebar-header">
+    <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">🩺 Dr. <?= htmlspecialchars($doctor['name'] ?? 'Doctor') ?></div>
+    <button type="button" class="sidebar-close-btn" onclick="toggleDoctorSidebar(false)" aria-label="Close Menu">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="doctor_prescriptions.php">💊 Prescriptions</a>
+    <a href="doctor_reports.php">📋 Reports</a>
+    <a href="notification.php">🔔 Notifications</a>
+    <a href="edit_doctor_profile.php">✏️ Edit Profile</a>
+    <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
+  </nav>
+</aside>
+
 <div class="container">
 
 <!-- TOP -->
 <div class="topbar">
-  <div class="brand">Doctor Dashboard</div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button type="button" class="sidebar-toggle-btn" onclick="toggleDoctorSidebar(true)">☰ Menu</button>
+    <div class="brand">Doctor Dashboard</div>
+  </div>
   <div>
-    <a href="doctor_prescriptions.php" style="color:white;font-weight:600;background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:6px;text-decoration:none;margin-right:8px;">💊 Prescriptions</a>
-    <a href="doctor_reports.php" style="color:white;margin-right:8px;">📋 Reports</a>
-    <a href="notification.php" style="color:white;margin-right:8px;">🔔 Notifications</a>
-    <a href="edit_doctor_profile.php" style="color:white;margin-right:8px;">Edit Profile</a>
-    <a href="logout.php" style="color:white;">Logout</a>
+    <span>Dr. <?= htmlspecialchars($doctor['name'] ?? '') ?></span>
   </div>
 </div>
 
@@ -760,6 +775,18 @@ function toggleCalendar() {
   } else {
     wrap.style.display = 'none';
     btn.innerHTML      = '📅 Show Calendar';
+  }
+}
+function toggleDoctorSidebar(open) {
+  const sidebar = document.getElementById('doctorSidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (!sidebar || !backdrop) return;
+  if (open) {
+    sidebar.classList.add('open');
+    backdrop.classList.add('open');
+  } else {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
   }
 }
 </script>

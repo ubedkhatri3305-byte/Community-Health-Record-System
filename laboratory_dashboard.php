@@ -256,11 +256,26 @@ $lab_reports = $stmt_reports->get_result();
 
 <body>
 
+<!-- LAB MENU BAR DRAWER -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleLabSidebar(false)"></div>
+<aside class="patient-sidebar" id="labSidebar" aria-label="Laboratory Menu">
+    <div class="sidebar-header">
+        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">🔬 <?= htmlspecialchars($user['name']) ?></div>
+        <button type="button" class="sidebar-close-btn" onclick="toggleLabSidebar(false)" aria-label="Close Menu">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="notification.php">🔔 Notifications</a>
+        <a href="edit_hospital_profile.php">⚙️ Settings</a>
+        <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
+    </nav>
+</aside>
+
 <div class="container">
     
     <!-- 🔝 TOPBAR -->
     <div class="topbar">
         <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="sidebar-toggle-btn" onclick="toggleLabSidebar(true)">☰ Menu</button>
             <img src="assets/images/logo.png" alt="CHR Logo" style="width:42px;height:42px;border-radius:10px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,0.2);border:1.5px solid rgba(255,255,255,0.4);">
             <div>
                 <h2>Laboratory Dashboard</h2>
@@ -270,9 +285,7 @@ $lab_reports = $stmt_reports->get_result();
             </div>
         </div>
         <div>
-            <a href="notification.php">🔔 Notifications</a>
-            <a href="edit_hospital_profile.php">⚙️ Settings</a>
-            <a href="logout.php">🚪 Logout</a>
+            <span><?= htmlspecialchars($user['name']) ?></span>
         </div>
     </div>
 
@@ -401,6 +414,21 @@ $lab_reports = $stmt_reports->get_result();
     </div>
 
 </div>
+
+<script>
+function toggleLabSidebar(open) {
+    const sidebar = document.getElementById('labSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (!sidebar || !backdrop) return;
+    if (open) {
+        sidebar.classList.add('open');
+        backdrop.classList.add('open');
+    } else {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+    }
+}
+</script>
 
 </body>
 </html>
