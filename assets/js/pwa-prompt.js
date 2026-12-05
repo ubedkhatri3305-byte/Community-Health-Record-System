@@ -12,7 +12,7 @@
     }).catch(function () {});
   }
 
-  // Helper to show a native/phone notification via Service Worker or Notification API
+  // Helper to show a native/phone notification via Service Worker (required on mobile Chrome)
   window.chrShowNotification = function (title, body, url) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const options = {
@@ -20,10 +20,16 @@
       icon: 'assets/images/logo.png',
       badge: 'assets/images/logo.png',
       vibrate: [200, 100, 200],
-      data: { url: url || 'dashboard_patient.php' }
+      tag: 'chr-' + Date.now(),
+      renotify: true,
+      data: { url: url || 'notification.php' }
     };
-    if (swReg && swReg.showNotification) {
-      swReg.showNotification(title, options).catch(function () {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg && reg.showNotification) {
+          return reg.showNotification(title, options);
+        }
+      }).catch(function () {
         try { new Notification(title, options); } catch (e) {}
       });
     } else {
@@ -226,6 +232,66 @@
     };
   }
 
+  function showLiveToast(title, message, url) {
+    injectStyles();
+    const stack = getStack();
+    const box = document.createElement('div');
+    box.className = 'chr-mini-popup';
+    box.innerHTML = `
+      <div class="chr-mini-popup-title">
+        <span>${title}</span>
+        <button type="button" style="background:none;border:none;cursor:pointer;font-size:13px;color:#647f8c;">✕</button>
+      </div>
+      <div class="chr-mini-popup-desc" style="margin-bottom:8px;"></div>
+      <div class="chr-mini-popup-actions">
+        <a href="${url || 'notification.php'}" class="chr-mini-btn chr-mini-btn-primary" style="text-decoration:none;">View</a>
+      </div>
+    `;
+    box.querySelector('.chr-mini-popup-desc').textContent = message;
+    box.querySelector('button').onclick = function () { box.remove(); };
+    stack.appendChild(box);
+    setTimeout(function () {
+      if (box.parentNode) box.remove();
+    }, 9000);
+  }
+
+  let isPollingNotifs = false;
+  function pollDbNotifications() {
+    if (isPollingNotifs) return;
+    isPollingNotifs = true;
+
+    let knownUserId = localStorage.getItem('chr_active_uid') || '';
+    let afterId = knownUserId ? (parseInt(localStorage.getItem('chr_last_notif_id_' + knownUserId) || '0', 10) || 0) : 0;
+
+    fetch('poll_notifications.php?after_id=' + afterId)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok || !data.user_id) return;
+        const uid = String(data.user_id);
+        localStorage.setItem('chr_active_uid', uid);
+
+        const storageKey = 'chr_last_notif_id_' + uid;
+        let maxId = parseInt(localStorage.getItem(storageKey) || '0', 10) || 0;
+
+        if (Array.isArray(data.notifications) && data.notifications.length > 0) {
+          data.notifications.forEach(function (item) {
+            if (item.id > maxId) {
+              maxId = item.id;
+              showLiveToast('🔔 CHR Update', item.message, 'notification.php');
+              if (window.chrShowNotification) {
+                window.chrShowNotification('🔔 CHR Health Update', item.message, 'notification.php');
+              }
+            }
+          });
+          localStorage.setItem(storageKey, String(maxId));
+        }
+      })
+      .catch(function () {})
+      .finally(function () {
+        isPollingNotifs = false;
+      });
+  }
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
@@ -242,6 +308,8 @@
     setTimeout(function () {
       showInstallPopup();
       showNotifPopup();
+      pollDbNotifications();
     }, 900);
+    setInterval(pollDbNotifications, 10000);
   });
 })();

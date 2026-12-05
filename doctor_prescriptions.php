@@ -51,7 +51,10 @@ $msg = $_GET['msg'] ?? '';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Prescriptions Management - CHR Doctor</title>
+    <meta name="theme-color" content="#3b99ae">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="assets/js/pwa-prompt.js" defer></script>
     <style>
         .badge-timing {
             display: inline-flex;

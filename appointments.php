@@ -52,6 +52,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->execute();
 
+            $docMsg = "📅 New appointment request from " . ($user['name'] ?? 'Patient') . " for $date" . ($reason ? " (Reason: $reason)" : "") . ".";
+            $docNotif = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
+            if ($docNotif) {
+                $docNotif->bind_param("is", $doctor_id, $docMsg);
+                $docNotif->execute();
+            }
+
             $msg = "✅ Appointment Requested! Your Token Number will be sent via notification once the doctor accepts.";
         }
     } catch (Throwable $e) {

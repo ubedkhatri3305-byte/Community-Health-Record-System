@@ -270,6 +270,7 @@ $lab_reports = $stmt_reports->get_result();
             </div>
         </div>
         <div>
+            <a href="notification.php">🔔 Notifications</a>
             <a href="edit_hospital_profile.php">⚙️ Settings</a>
             <a href="logout.php">🚪 Logout</a>
         </div>

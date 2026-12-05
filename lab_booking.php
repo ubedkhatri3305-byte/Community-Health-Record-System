@@ -78,6 +78,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param("iiss", $patient_id, $lab_id, $test, $date);
 
             if ($stmt->execute()) {
+                $ptRow = current_user($mysqli);
+                $ptName = $ptRow['name'] ?? 'Patient';
+                $labMsg = "🧪 New lab test booking ($test) from $ptName for $date.";
+                $labNotif = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
+                if ($labNotif) {
+                    $labNotif->bind_param("is", $lab_id, $labMsg);
+                    $labNotif->execute();
+                }
                 $msg = "✅ Lab appointment booked successfully!";
             } else {
                 $msg = "❌ Error booking appointment!";

@@ -328,6 +328,7 @@ while ($r = $cal_res->fetch_assoc()) {
   <div>
     <a href="doctor_prescriptions.php" style="color:white;font-weight:600;background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:6px;text-decoration:none;margin-right:8px;">💊 Prescriptions</a>
     <a href="doctor_reports.php" style="color:white;margin-right:8px;">📋 Reports</a>
+    <a href="notification.php" style="color:white;margin-right:8px;">🔔 Notifications</a>
     <a href="edit_doctor_profile.php" style="color:white;margin-right:8px;">Edit Profile</a>
     <a href="logout.php" style="color:white;">Logout</a>
   </div>

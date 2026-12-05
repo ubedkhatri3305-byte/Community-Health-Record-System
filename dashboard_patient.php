@@ -523,7 +523,7 @@ function refreshRunningTokens() {
         .catch(() => {});
 }
 
-setInterval(refreshRunningTokens, 15000);
+setInterval(refreshRunningTokens, 10000);
 </script>
 
 </body>

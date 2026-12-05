@@ -80,6 +80,28 @@ if ($running_token > 0) {
         $upd->execute();
         $notified++;
     }
+
+    /* 3) Notify other waiting patients (token_number > running_token + 1) of the live running token update */
+    $qWait = $mysqli->prepare("
+        SELECT id, patient_id, token_number
+        FROM appointments
+        WHERE doctor_id = ?
+          AND COALESCE(rescheduled_date, appt_date) = ?
+          AND status = 'accepted'
+          AND token_number > ?
+    ");
+    $qWait->bind_param("isi", $doctor_id, $token_date, $next_token);
+    $qWait->execute();
+    $resWait = $qWait->get_result();
+
+    while ($row = $resWait->fetch_assoc()) {
+        $ahead = (int)$row['token_number'] - $running_token;
+        $msg = "🎫 Live Queue Update: Dr. $doctor_name is now serving Token #$running_token. Your Token is #{$row['token_number']} ($ahead patient(s) ahead).";
+        $ins = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
+        $ins->bind_param("is", $row['patient_id'], $msg);
+        $ins->execute();
+        $notified++;
+    }
 }
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) || (isset($_POST['ajax']) && $_POST['ajax'] == '1')) {
