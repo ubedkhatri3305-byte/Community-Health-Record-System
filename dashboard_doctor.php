@@ -1,10 +1,13 @@
 <?php
 require 'config.php';
+require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('doctor');
+ensure_token_schema($mysqli);
 
 $doctor_id   = (int)$_SESSION['user_id'];
 $search_date = $_GET['date'] ?? date('Y-m-d');
+$current_running_token = get_running_token($mysqli, $doctor_id, $search_date);
 
 /* ================= DOCTOR INFO ================= */
 $dinfo = $mysqli->prepare("SELECT name FROM users WHERE id=?");
@@ -28,7 +31,10 @@ $stmt = $mysqli->prepare("
           OR
           (a.rescheduled_date IS NOT NULL AND a.rescheduled_date = ?)
       )
-    ORDER BY COALESCE(a.rescheduled_time, a.appt_time) ASC
+    ORDER BY
+        CASE WHEN a.token_number IS NULL THEN 1 ELSE 0 END ASC,
+        a.token_number ASC,
+        a.id ASC
 ");
 $stmt->bind_param("iss", $doctor_id, $search_date, $search_date);
 $stmt->execute();
@@ -364,6 +370,28 @@ while ($r = $cal_res->fetch_assoc()) {
 </small>
 </div>
 
+<!-- LIVE RUNNING TOKEN CONTROL -->
+<div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+    <div>
+      <h3 class="header-title" style="margin-bottom:4px;">🎫 Live Running Token (<?= date('d M Y', strtotime($search_date)) ?>)</h3>
+      <div style="font-size:13px;color:var(--text-secondary);">
+        Updating the running token automatically notifies the next patient (~15 mins before their turn) and the patient now being served.
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="background:var(--primary-light);color:var(--primary-dark);padding:8px 16px;border-radius:var(--radius-full);font-weight:800;font-size:1.05rem;">
+        Running: #<span id="runningTokenDisplay"><?= (int)$current_running_token ?></span>
+      </div>
+      <button type="button" class="btn btn-gray btn-sm" onclick="changeRunningToken(-1)">➖ Prev</button>
+      <button type="button" class="btn btn-sm" onclick="changeRunningToken(1)">➕ Next Token</button>
+      <input type="number" id="runningTokenInput" min="0" value="<?= (int)$current_running_token ?>" class="input" style="width:82px;margin-bottom:0;padding:7px 10px;">
+      <button type="button" class="btn btn-success btn-sm" onclick="setRunningToken(document.getElementById('runningTokenInput').value)">Update</button>
+    </div>
+  </div>
+  <div id="tokenUpdateMsg" style="font-size:12px;color:var(--accent);font-weight:600;margin-top:8px;display:none;"></div>
+</div>
+
 <!-- APPOINTMENTS -->
 <div class="card">
 <h3>Appointments</h3>
@@ -388,11 +416,19 @@ while ($r = $cal_res->fetch_assoc()) {
 <!-- SHOW RESCHEDULED OR ORIGINAL DATE -->
 <?php if ($isRescheduled): ?>
 <div style="background:#fff7ed;color:#9a3412;padding:6px;border-radius:6px;margin:5px 0;">
-  🔄 Rescheduled: Originally <s><?= $a['appt_date'] ?> <?= substr($a['appt_time'],0,5) ?></s><br>
-  <b>New: <?= $a['rescheduled_date'] ?> | <?= substr($a['rescheduled_time'],0,5) ?></b>
+  🔄 Rescheduled: Originally <s><?= $a['appt_date'] ?></s><br>
+  <b>New Date: <?= $a['rescheduled_date'] ?></b>
 </div>
 <?php else: ?>
-<b>Date:</b> <?= $a['appt_date'] ?> | <?= $a['appt_time'] ?><br>
+<b>Date:</b> <?= $a['appt_date'] ?><br>
+<?php endif; ?>
+
+<?php if (!empty($a['token_number'])): ?>
+<div style="margin:6px 0;">
+  <span class="badge" style="background:var(--primary-light);color:var(--primary-dark);border:1px solid #bfe3ed;font-weight:800;font-size:13px;">
+    🎫 Token #<?= (int)$a['token_number'] ?>
+  </span>
+</div>
 <?php endif; ?>
 
 <?php if (!empty($a['reason'])): ?>
@@ -469,8 +505,7 @@ Status:
 <form id="resForm">
   <label>New Date</label><br>
   <input type="date" name="new_date" id="res_date" required><br><br>
-  <label>New Time</label><br>
-  <input type="time" name="new_time" required><br><br>
+  <input type="hidden" name="new_time" value="00:00">
   <button class="btn">Save</button>
 </form>
 
@@ -496,6 +531,33 @@ Status:
 <script>
 
 let currentId = null;
+let currentRunningToken = <?= (int)$current_running_token ?>;
+const tokenSearchDate = <?= json_encode($search_date) ?>;
+
+function changeRunningToken(delta) {
+  setRunningToken(Math.max(0, currentRunningToken + delta));
+}
+
+function setRunningToken(val) {
+  const num = Math.max(0, parseInt(val, 10) || 0);
+  const fd = new FormData();
+  fd.append('token_date', tokenSearchDate);
+  fd.append('running_token', String(num));
+  fd.append('ajax', '1');
+
+  fetch('update_running_token.php', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data && data.ok) {
+        currentRunningToken = data.running_token;
+        document.getElementById('runningTokenDisplay').textContent = currentRunningToken;
+        document.getElementById('runningTokenInput').value = currentRunningToken;
+        const msgEl = document.getElementById('tokenUpdateMsg');
+        msgEl.textContent = '✅ Running token updated to #' + currentRunningToken + (data.notified > 0 ? ' (' + data.notified + ' patient notification sent)' : '');
+        msgEl.style.display = 'block';
+      }
+    });
+}
 
 /* ================= ACCEPT / REJECT ================= */
 function doAction(id, status) {
@@ -505,6 +567,10 @@ function doAction(id, status) {
 
     if (resp.trim() !== 'success') {
       alert('Error: ' + resp);
+      return;
+    }
+    if (status === 'accepted') {
+      location.reload();
       return;
     }
 

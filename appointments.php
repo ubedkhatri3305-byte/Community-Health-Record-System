@@ -1,7 +1,9 @@
 <?php
 require 'config.php';
+require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('patient');
+ensure_token_schema($mysqli);
 
 $user = current_user($mysqli);
 $msg = "";
@@ -24,16 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $doctor_id   = (int)($_POST['doctor_id'] ?? 0);
     $hospital_id = (int)($_POST['hospital_id'] ?? 0);
     $date        = !empty($_POST['appt_date']) ? $_POST['appt_date'] : date('Y-m-d');
-    $raw_time    = trim($_POST['appt_time'] ?? '');
     $reason      = trim($_POST['reason'] ?? '');
-
-    // Format safely for MySQL TIME column (H:i:s)
-    if (!empty($raw_time) && $raw_time !== 'Any Time') {
-        $ts = strtotime($raw_time);
-        $time = ($ts !== false) ? date('H:i:s', $ts) : '09:00:00';
-    } else {
-        $time = '09:00:00';
-    }
+    $time        = '00:00:00'; // Token-wise booking (no fixed time slot)
 
     try {
         /* ❌ CHECK DOCTOR LEAVE */
@@ -58,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->execute();
 
-            $msg = "✅ Appointment Requested Successfully!";
+            $msg = "✅ Appointment Requested! Your Token Number will be sent via notification once the doctor accepts.";
         }
     } catch (Throwable $e) {
         $msg = "❌ Error requesting appointment: " . $e->getMessage();
@@ -226,12 +220,13 @@ style="border:1px solid #ccc;border-radius:8px;max-height:200px;overflow-y:auto;
 </select>
 
 <label>Date</label>
-<input type="date" name="appt_date" class="input" required>
+<input type="date" name="appt_date" class="input" min="<?= date('Y-m-d') ?>" required>
 
 <div id="leave_msg" style="color:red;font-size:13px;"></div>
 
-<label>Time</label>
-<input type="time" name="appt_time" class="input">
+<div style="background:var(--primary-light);border:1px solid #bfe3ed;color:var(--primary-dark);padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;">
+  🎫 <strong>Token-Wise Queue:</strong> No fixed time slot needed. Once accepted, you will receive your <strong>Token Number</strong> via notification and can track the live running token on your dashboard.
+</div>
 
 <textarea name="reason" class="input" rows="3" placeholder="Reason"></textarea>
 

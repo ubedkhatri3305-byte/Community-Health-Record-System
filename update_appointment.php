@@ -1,7 +1,9 @@
 <?php
 require 'config.php';
+require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('doctor');
+ensure_token_schema($mysqli);
 
 $doctor_id = (int)$_SESSION['user_id'];
 $id        = (int)($_GET['id'] ?? 0);
@@ -10,7 +12,7 @@ $status    = $_GET['s'] ?? '';
 if (!$id) exit("invalid");
 
 /* ================= FETCH CURRENT APPOINTMENT ================= */
-$check = $mysqli->prepare("SELECT status FROM appointments WHERE id=? AND doctor_id=?");
+$check = $mysqli->prepare("SELECT status, appt_date, rescheduled_date, token_number FROM appointments WHERE id=? AND doctor_id=?");
 $check->bind_param("ii", $id, $doctor_id);
 $check->execute();
 $appt = $check->get_result()->fetch_assoc();
@@ -34,13 +36,15 @@ try {
             SET rescheduled_date = ?,
                 rescheduled_time = ?,
                 reschedule_msg   = 'Doctor rescheduled your appointment',
-                status           = 'rescheduled'
+                status           = 'rescheduled',
+                token_number     = NULL,
+                token_notified   = 0
             WHERE id = ? AND doctor_id = ?
         ");
         $stmt->bind_param("ssii", $new_date, $new_time, $id, $doctor_id);
         $stmt->execute();
 
-        $msg = "Your appointment has been rescheduled to $new_date at " . substr($new_time, 0, 5) . " by your doctor.";
+        $msg = "🔄 Your appointment has been rescheduled to $new_date by your doctor.";
 
 /* ================= HANDLE ACCEPT / REJECT ================= */
 } elseif (in_array($status, ['accepted', 'rejected'])) {
@@ -50,15 +54,48 @@ try {
         exit("locked");
     }
 
-    $stmt = $mysqli->prepare("
-        UPDATE appointments 
-        SET status = ?
-        WHERE id = ? AND doctor_id = ?
-    ");
-    $stmt->bind_param("sii", $status, $id, $doctor_id);
-    $stmt->execute();
+    if ($status === 'accepted') {
+        $effective_date = !empty($appt['rescheduled_date']) ? $appt['rescheduled_date'] : $appt['appt_date'];
+        $token_number = !empty($appt['token_number']) ? (int)$appt['token_number'] : 0;
 
-    $msg = "Your appointment has been $status by your doctor.";
+        if ($token_number <= 0) {
+            $tstmt = $mysqli->prepare("
+                SELECT COALESCE(MAX(token_number), 0) + 1 AS next_token
+                FROM appointments
+                WHERE doctor_id = ?
+                  AND COALESCE(rescheduled_date, appt_date) = ?
+                  AND status = 'accepted'
+            ");
+            $tstmt->bind_param("is", $doctor_id, $effective_date);
+            $tstmt->execute();
+            $trow = $tstmt->get_result()->fetch_assoc();
+            $token_number = (int)($trow['next_token'] ?? 1);
+        }
+
+        $stmt = $mysqli->prepare("
+            UPDATE appointments 
+            SET status = 'accepted',
+                token_number = ?,
+                token_notified = 0
+            WHERE id = ? AND doctor_id = ?
+        ");
+        $stmt->bind_param("iii", $token_number, $id, $doctor_id);
+        $stmt->execute();
+
+        $msg = "✅ Your appointment on $effective_date has been accepted! Your Token Number is #$token_number. You will be notified ~15 minutes before your turn.";
+    } else {
+        $stmt = $mysqli->prepare("
+            UPDATE appointments 
+            SET status = 'rejected',
+                token_number = NULL,
+                token_notified = 0
+            WHERE id = ? AND doctor_id = ?
+        ");
+        $stmt->bind_param("ii", $id, $doctor_id);
+        $stmt->execute();
+
+        $msg = "❌ Your appointment has been rejected by your doctor.";
+    }
 
 } else {
     exit("unknown action");

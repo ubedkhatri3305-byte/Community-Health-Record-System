@@ -1,7 +1,9 @@
 <?php
 require 'config.php';
+require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('patient');
+ensure_token_schema($mysqli);
 
 $user = current_user($mysqli);
 
@@ -25,18 +27,34 @@ $stmt = $mysqli->prepare("
     SELECT 
         a.*, 
         u.name AS doctor_name, 
-        h.name AS doctor_hospital
+        h.name AS doctor_hospital,
+        COALESCE(drt.running_token, 0) AS running_token
     FROM appointments a
     JOIN users u ON u.id = a.doctor_id
     JOIN hospitals h ON h.id = u.hospital_id
+    LEFT JOIN doctor_running_tokens drt
+        ON drt.doctor_id = a.doctor_id
+       AND drt.token_date = COALESCE(a.rescheduled_date, a.appt_date)
     WHERE a.patient_id = ?
     ORDER BY 
+        CASE WHEN COALESCE(a.rescheduled_date, a.appt_date) = CURDATE() AND a.status = 'accepted' THEN 0 ELSE 1 END ASC,
         COALESCE(a.rescheduled_date, a.appt_date) DESC,
-        COALESCE(a.rescheduled_time, a.appt_time) DESC
+        a.id DESC
 ");
 $stmt->bind_param("i", $user['id']);
 $stmt->execute();
 $appts = $stmt->get_result();
+
+$appt_rows = [];
+$today_running_appts = [];
+$today_str = date('Y-m-d');
+while ($arow = $appts->fetch_assoc()) {
+    $appt_rows[] = $arow;
+    $eff_date = !empty($arow['rescheduled_date']) ? $arow['rescheduled_date'] : $arow['appt_date'];
+    if ($eff_date === $today_str && ($arow['status'] ?? '') === 'accepted' && !empty($arow['token_number'])) {
+        $today_running_appts[] = $arow;
+    }
+}
 
 /* ================= HEALTH RECORDS ================= */
 $stmt2 = $mysqli->prepare("
@@ -103,21 +121,145 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 
 <body>
 
+<!-- SIDEBAR BACKDROP & DRAWER -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="togglePatientSidebar(false)"></div>
+<aside class="patient-sidebar" id="patientSidebar" aria-label="Patient Sidebar">
+    <div class="sidebar-header">
+        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">👤 <?= htmlspecialchars($user['name']) ?></div>
+        <button type="button" class="sidebar-close-btn" onclick="togglePatientSidebar(false)" aria-label="Close Sidebar">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="patient_prescriptions.php">💊 My Prescriptions</a>
+        <a href="notification.php">🔔 Notifications</a>
+        <a href="edit_patient_profile.php">✏️ Edit Profile</a>
+        <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
+    </nav>
+
+    <!-- PROFILE -->
+    <div class="card" style="padding:16px;">
+        <h3 class="header-title" style="margin-bottom:8px;">Profile</h3>
+        <p style="font-size:13px;margin-bottom:4px;"><b>Email:</b> <?=htmlspecialchars($user['email'])?></p>
+        <p style="font-size:13px;margin-bottom:4px;"><b>Phone:</b> <?=htmlspecialchars($user['phone'])?></p>
+        <p style="font-size:13px;margin-bottom:0;"><b>Address:</b><br>
+            <?=nl2br(htmlspecialchars($user['address']))?>
+        </p>
+    </div>
+
+    <!-- RECENT RECORDS -->
+    <div class="card" style="padding:16px;">
+        <h3 class="header-title" style="margin-bottom:8px;">Recent Records</h3>
+        <?php if ($records->num_rows === 0): ?>
+            <p style="color:var(--text-muted);font-size:13px;margin:0;">No records added yet. Click &ldquo;Add Record&rdquo; to add one.</p>
+        <?php else: ?>
+            <?php while($r = $records->fetch_assoc()): ?>
+                <div class="row" style="border-bottom:1px solid #e7f2f6;padding:8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <div>
+                        <strong style="font-size:13px;color:var(--primary-dark);"><?=htmlspecialchars($r['title'])?></strong>
+                        <div style="font-size:11px;color:var(--text-secondary);">
+                            📅 <?=htmlspecialchars($r['record_date'])?>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                        <a href="view_record.php?id=<?= $r['id'] ?>" class="btn" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">👁 Details</a>
+                        <?php if(!empty($r['file_path'])): ?>
+                            <a href="view_report.php?record_id=<?= $r['id'] ?>" target="_blank" class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">📄 File</a>
+                            <a href="download_report.php?record_id=<?= $r['id'] ?>" class="btn btn-gray" style="width:auto;padding:4px 8px;font-size:11px;" title="Download">⬇</a>
+                        <?php endif; ?>
+                        <a href="delete_record.php?id=<?= $r['id'] ?>"
+                           style="color:#ef4444;font-size:12px;font-weight:600;text-decoration:none;padding:3px 5px;"
+                           onclick="return confirm('Delete this record?')">🗑</a>
+                    </div>
+                </div>
+            <?php endwhile; ?>
+        <?php endif; ?>
+    </div>
+
+    <!-- LAB REPORTS -->
+    <div class="card" style="padding:16px;">
+        <h3 class="header-title" style="margin-bottom:8px;">🧪 Lab Reports</h3>
+        <?php if($reports->num_rows === 0): ?>
+            <p style="color:var(--text-muted);font-size:13px;margin:0;">No lab reports uploaded yet.</p>
+        <?php else: ?>
+            <?php while($r = $reports->fetch_assoc()): ?>
+                <div class="row" style="border-bottom:1px solid #e7f2f6;padding:8px 0;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <div>
+                        <b style="font-size:13px;"><?=htmlspecialchars($r['test_name'])?></b><br>
+                        <small style="color:var(--text-muted);font-size:11px;">
+                            📅 <?= !empty($r['uploaded_at']) ? htmlspecialchars($r['uploaded_at']) : 'Recent' ?>
+                        </small>
+                    </div>
+                    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                        <a href="view_report.php?id=<?= (int)$r['id'] ?>" target="_blank" class="btn" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">👁️ View</a>
+                        <a href="download_report.php?id=<?= (int)$r['id'] ?>" download class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">📥 Download</a>
+                        <a href="delete_report.php?id=<?= $r['id'] ?>"
+                           class="delete-btn"
+                           onclick="return confirm('Delete this report?')">🗑</a>
+                    </div>
+                </div>
+            <?php endwhile; ?>
+        <?php endif; ?>
+    </div>
+</aside>
+
 <div class="container">
 
 <!-- TOPBAR -->
 <div class="topbar">
-    <div class="brand">CHR</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+        <button type="button" class="sidebar-toggle-btn" onclick="togglePatientSidebar(true)">☰ Menu</button>
+        <div class="brand">CHR</div>
+    </div>
     <div>
-        <a href="patient_prescriptions.php" style="background:rgba(255,255,255,0.18);padding:6px 12px;border-radius:6px;font-weight:600;">💊 My Prescriptions</a>
-        <a href="notification.php">🔔 Notifications</a>
-        <a href="edit_patient_profile.php">Edit Profile</a>
-        <span style="margin-right:14px">
-            Hello, <?=htmlspecialchars($user['name'])?>
-        </span>
-        <a href="logout.php">Logout</a>
+        <span>Hello, <?=htmlspecialchars($user['name'])?></span>
     </div>
 </div>
+
+<?php if (!empty($today_running_appts)): ?>
+<!-- TODAY'S RUNNING APPOINTMENT (AUTOMATICALLY ON TOP) -->
+<div class="card" style="margin-bottom:20px;border-left:5px solid var(--primary);background:linear-gradient(120deg, rgba(255,255,255,0.97) 0%, rgba(232,246,249,0.95) 100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 class="header-title" style="margin:0;">🎫 Today's Running Appointment &amp; Live Token</h3>
+        <span class="badge badge-accepted">Live Queue &bull; <?= date('d M Y') ?></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+        <?php foreach ($today_running_appts as $ta):
+            $yourTok = (int)$ta['token_number'];
+            $runTok  = (int)($ta['running_token'] ?? 0);
+            if ($runTok === 0) {
+                $turnText = 'Queue not started yet';
+            } elseif ($runTok === $yourTok) {
+                $turnText = '🔔 Now Serving Your Token!';
+            } elseif ($yourTok - $runTok === 1) {
+                $turnText = '⏰ ~15 mins away (You are next!)';
+            } elseif ($yourTok > $runTok) {
+                $turnText = '⏳ ' . ($yourTok - $runTok) . ' patient(s) ahead';
+            } else {
+                $turnText = '✅ Completed / Passed';
+            }
+        ?>
+        <div class="token-live-box" data-token-appt-id="<?= (int)$ta['id'] ?>" style="margin-top:0;">
+            <div>
+                <strong style="font-size:15px;color:var(--primary-dark);">🩺 Dr. <?= htmlspecialchars($ta['doctor_name']) ?></strong>
+                <span style="font-size:12px;color:var(--text-secondary);margin-left:6px;">(<?= htmlspecialchars($ta['doctor_hospital']) ?>)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span class="badge" style="background:var(--primary-gradient);color:#fff;font-size:13px;font-weight:800;padding:5px 13px;">
+                    🎫 Your Token: #<?= $yourTok ?>
+                </span>
+                <div style="background:#ffffff;border:1px solid #bfe3ed;border-radius:var(--radius-full);padding:4px 13px;font-size:13px;">
+                    <span style="color:var(--text-secondary);font-weight:600;">Running Token:</span>
+                    <strong style="color:var(--primary-dark);margin-left:4px;" class="js-running-token">#<?= $runTok ?></strong>
+                </div>
+                <span style="font-size:13px;font-weight:700;color:var(--primary-hover);" class="js-turn-status">
+                    <?= htmlspecialchars($turnText) ?>
+                </span>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- HERO BANNER -->
 <div class="hero-banner">
@@ -140,18 +282,8 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 <!-- LEFT SIDE -->
 <div style="flex:1;min-width:260px;">
 
-<!-- PROFILE -->
-<div class="card">
-    <h3 class="header-title">Profile</h3>
-    <p><b>Email:</b> <?=htmlspecialchars($user['email'])?></p>
-    <p><b>Phone:</b> <?=htmlspecialchars($user['phone'])?></p>
-    <p><b>Address:</b><br>
-        <?=nl2br(htmlspecialchars($user['address']))?>
-    </p>
-</div>
-
 <!-- QUICK ACTIONS -->
-<div class="card" style="margin-top:12px;">
+<div class="card">
     <h3 class="header-title">Quick Actions</h3>
 
     <div class="grid">
@@ -240,164 +372,18 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
     <?php endif; ?>
 </div>
 
-<!-- RECORDS -->
+<!-- APPOINTMENTS PAGE LINKS -->
 <div class="card">
-    <h3 class="header-title">Recent Records</h3>
-
-    <?php if ($records->num_rows === 0): ?>
-        <p style="color:var(--text-muted);font-size:13px;margin:0;">No records added yet. Click &ldquo;+ Add Health Record&rdquo; on the left to add one.</p>
-    <?php else: ?>
-        <?php while($r = $records->fetch_assoc()): ?>
-            <div class="row" style="border-bottom:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <div>
-                    <strong style="color:var(--text-primary);"><?=htmlspecialchars($r['title'])?></strong>
-                    <div style="font-size:12px;color:var(--text-secondary);">
-                        📅 <?=htmlspecialchars($r['record_date'])?>
-                    </div>
-                </div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <a href="view_record.php?id=<?= $r['id'] ?>" class="btn" style="padding:4px 10px;font-size:12px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:6px;box-shadow:none;">👁 Details</a>
-                    <?php if(!empty($r['file_path'])): ?>
-                        <a href="view_report.php?record_id=<?= $r['id'] ?>" target="_blank" class="btn" style="padding:4px 10px;font-size:12px;background:#10b981;color:#fff;text-decoration:none;border-radius:6px;box-shadow:none;">📄 File</a>
-                        <a href="download_report.php?record_id=<?= $r['id'] ?>" class="btn" style="padding:4px 8px;font-size:12px;background:#64748b;color:#fff;text-decoration:none;border-radius:6px;box-shadow:none;" title="Download">⬇</a>
-                    <?php endif; ?>
-                    <a href="delete_record.php?id=<?= $r['id'] ?>"
-                       style="color:#ef4444;font-size:12px;font-weight:600;text-decoration:none;padding:4px 6px;"
-                       onclick="return confirm('Delete this record?')">🗑</a>
-                </div>
-            </div>
-        <?php endwhile; ?>
-    <?php endif; ?>
-</div>
-
-
-<!-- DOCTOR APPOINTMENTS -->
-<div class="card" style="margin-top:12px;">
-<h3 class="header-title">Your Appointments</h3>
-
-<?php if($appts->num_rows === 0): ?>
-<p>No appointments yet.</p>
-<?php else: ?>
-
-<?php while($a = $appts->fetch_assoc()):
-    $isRescheduled = !empty($a['rescheduled_date']);
-    $statusClass = 'badge-' . ($a['status'] ?? 'pending');
-?>
-
-<div class="row" style="padding:12px;border-bottom:1px solid #f1f5f9;">
-
-<div>
-<b><?= htmlspecialchars($a['doctor_name']) ?></b><br>
-<small style="color:var(--text-secondary);"><?= htmlspecialchars($a['doctor_hospital']) ?></small><br>
-
-<?php if ($isRescheduled): ?>
-
-<!-- RESCHEDULED -->
-<div class="badge-rescheduled" style="padding:8px 12px;border-radius:8px;margin-top:6px;display:inline-block;">
-    <strong>🔄 Doctor rescheduled your appointment</strong><br>
-    <span style="text-decoration:line-through;font-size:12px;opacity:0.8;">
-        Was: <?= $a['appt_date'] ?> | <?= substr($a['appt_time'],0,5) ?>
-    </span><br>
-    <b>New Date: <?= $a['rescheduled_date'] ?> | <?= substr($a['rescheduled_time'],0,5) ?></b>
-    <?php if (!empty($a['reschedule_msg'])): ?>
-    <br><small><?= htmlspecialchars($a['reschedule_msg']) ?></small>
-    <?php endif; ?>
-</div>
-
-<?php else: ?>
-
-<!-- ORIGINAL DATE -->
-<div style="font-size:13px;color:var(--text-secondary);margin-top:3px;">
-    <strong>Date:</strong> <?= $a['appt_date'] ?> | <?= $a['appt_time'] ?>
-</div>
-
-<?php endif; ?>
-
-<?php if (!empty($a['reason'])): ?>
-<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Reason: <?= htmlspecialchars($a['reason']) ?></div>
-<?php endif; ?>
-
-<div style="margin-top:6px;">
-    <span class="badge <?= $statusClass ?>">
-        <?= ucfirst($a['status']) ?>
-    </span>
-</div>
-</div>
-
-<!-- DELETE -->
-<div>
-<a class="delete-btn"
-href="?delete=<?= $a['id'] ?>"
-onclick="return confirm('Delete appointment?')">
-Delete
-</a>
-</div>
-
-</div>
-
-<?php endwhile; ?>
-
-<?php endif; ?>
-
-</div>
-
-<!-- LAB APPOINTMENTS -->
-<div class="card" style="margin-top:16px;">
-<h3 class="header-title">Lab Appointments</h3>
-
-<?php if($lab_appts->num_rows === 0): ?>
-<p style="color:var(--text-muted);font-size:14px;">No lab appointments yet.</p>
-<?php else: ?>
-
-<?php while($l = $lab_appts->fetch_assoc()): ?>
-<div class="row" style="padding:10px 12px;border-bottom:1px solid #f1f5f9;">
-<div>
-<b><?=htmlspecialchars($l['lab_name'])?></b><br>
-<span style="font-size:13px;color:var(--text-secondary);"><?=htmlspecialchars($l['test_name'])?> &bull; <?=htmlspecialchars($l['appointment_date'])?></span>
-</div>
-
-<div>
-<span class="badge badge-<?=htmlspecialchars($l['status'])?>">
-<?= ucfirst($l['status']) ?>
-</span>
-</div>
-</div>
-<?php endwhile; ?>
-
-<?php endif; ?>
-</div>
-
-<!-- LAB REPORTS -->
-<div class="card" style="margin-top:12px;">
-<h3 class="header-title">🧪 Lab Reports</h3>
-
-<?php if($reports->num_rows === 0): ?>
-<p style="color:var(--text-muted);font-size:14px;">No lab reports uploaded yet.</p>
-<?php else: ?>
-
-<?php while($r = $reports->fetch_assoc()): ?>
-<div class="row" style="border-bottom:1px solid #f1f5f9;padding:12px 6px;align-items:center;">
-    <div>
-        <b><?=htmlspecialchars($r['test_name'])?></b><br>
-        <small style="color:var(--text-muted);">
-            📅 <?= !empty($r['uploaded_at']) ? htmlspecialchars($r['uploaded_at']) : 'Recent' ?>
-        </small>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <a href="view_report.php?id=<?= (int)$r['id'] ?>" target="_blank" class="btn" style="padding:5px 12px;font-size:12px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
-            👁️ View
+    <h3 class="header-title">My Appointments</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">View and manage your doctor or lab appointments.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="my_doctor_appointments.php" class="btn" style="width:auto;flex:1;min-width:190px;">
+            🩺 Doctor Appointments (<?= count($appt_rows) ?>)
         </a>
-        <a href="download_report.php?id=<?= (int)$r['id'] ?>" download class="btn" style="padding:5px 12px;font-size:12px;background:#059669;color:#fff;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
-            📥 Download
+        <a href="my_lab_appointments.php" class="btn btn-gray" style="width:auto;flex:1;min-width:190px;">
+            🧪 Lab Appointments (<?= (int)$lab_appts->num_rows ?>)
         </a>
-        <a href="delete_report.php?id=<?= $r['id'] ?>"
-           class="delete-btn"
-           onclick="return confirm('Delete this report?')">🗑</a>
     </div>
-</div>
-<?php endwhile; ?>
-
-<?php endif; ?>
 </div>
 
 </div>
@@ -477,6 +463,54 @@ document.addEventListener('DOMContentLoaded', function() {
     checkPatientReminders();
     setInterval(checkPatientReminders, 30000);
 });
+</script>
+
+<!-- SIDEBAR & LIVE TOKEN POLLING -->
+<script>
+function togglePatientSidebar(open) {
+    const sidebar = document.getElementById('patientSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (!sidebar || !backdrop) return;
+    if (open) {
+        sidebar.classList.add('open');
+        backdrop.classList.add('open');
+    } else {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+    }
+}
+
+function refreshRunningTokens() {
+    fetch('get_running_tokens.php')
+        .then(r => r.json())
+        .then(data => {
+            if (!data || !data.ok || !Array.isArray(data.tokens)) return;
+            data.tokens.forEach(item => {
+                const boxes = document.querySelectorAll('[data-token-appt-id="' + item.id + '"]');
+                boxes.forEach(box => {
+                    const runEl = box.querySelector('.js-running-token');
+                    const stEl = box.querySelector('.js-turn-status');
+                    if (runEl) runEl.textContent = '#' + item.running_token;
+                    if (stEl) {
+                        if (item.running_token === 0) {
+                            stEl.textContent = 'Queue not started yet';
+                        } else if (item.running_token === item.token_number) {
+                            stEl.textContent = '🔔 Now Serving Your Token!';
+                        } else if (item.token_number - item.running_token === 1) {
+                            stEl.textContent = '⏰ ~15 mins away (You are next!)';
+                        } else if (item.token_number > item.running_token) {
+                            stEl.textContent = '⏳ ' + (item.token_number - item.running_token) + ' patient(s) ahead';
+                        } else {
+                            stEl.textContent = '✅ Completed / Passed';
+                        }
+                    }
+                });
+            });
+        })
+        .catch(() => {});
+}
+
+setInterval(refreshRunningTokens, 15000);
 </script>
 
 </body>
