@@ -10,7 +10,11 @@ function ensure_doctor_pic_schema(mysqli $mysqli): void {
 
     $col = $mysqli->query("SHOW COLUMNS FROM doctor_profiles LIKE 'profile_pic'");
     if ($col && $col->num_rows === 0) {
-        @$mysqli->query("ALTER TABLE doctor_profiles ADD COLUMN profile_pic VARCHAR(255) NULL DEFAULT NULL");
+        @$mysqli->query("ALTER TABLE doctor_profiles ADD COLUMN profile_pic LONGTEXT NULL DEFAULT NULL");
+    } elseif ($col && ($row = $col->fetch_assoc())) {
+        if (stripos($row['Type'] ?? '', 'varchar') !== false) {
+            @$mysqli->query("ALTER TABLE doctor_profiles MODIFY COLUMN profile_pic LONGTEXT NULL DEFAULT NULL");
+        }
     }
 }
 
@@ -26,23 +30,39 @@ function upload_doctor_photo(array $file, string $prefix = 'doc'): ?string {
     }
 
     $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
-    $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-    if (!in_array($ext, $allowed, true)) {
+    $mimeMap = [
+        'jpg'  => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png'  => 'image/png',
+        'webp' => 'image/webp',
+        'gif'  => 'image/gif',
+    ];
+    if (!isset($mimeMap[$ext])) {
         throw new Exception("Invalid photo format. Allowed: JPG, PNG, WEBP, GIF.");
     }
 
     $dir = __DIR__ . '/uploads/doctors';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
+    $canWriteDisk = (is_dir($dir) && is_writable($dir)) || (!is_dir($dir) && is_writable(__DIR__));
+
+    if ($canWriteDisk) {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0777, true);
+        }
+        if (is_dir($dir) && is_writable($dir)) {
+            $filename = $prefix . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+            $dest = $dir . '/' . $filename;
+            if (@move_uploaded_file($file['tmp_name'], $dest)) {
+                return 'uploads/doctors/' . $filename;
+            }
+        }
     }
 
-    $filename = $prefix . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-    $dest = $dir . '/' . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $dest)) {
-        throw new Exception("Could not save uploaded doctor photo.");
+    // Fallback for read-only filesystems (e.g. Vercel): store as base64 data URI in DB
+    $bytes = @file_get_contents($file['tmp_name']);
+    if ($bytes === false) {
+        throw new Exception("Could not read uploaded doctor photo.");
     }
-
-    return 'uploads/doctors/' . $filename;
+    return 'data:' . $mimeMap[$ext] . ';base64,' . base64_encode($bytes);
 }
 
 function validate_strong_password(string $password): ?string {
