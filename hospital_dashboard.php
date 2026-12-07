@@ -87,15 +87,30 @@ $result = $stmt->get_result();
 
 <body>
 
+<!-- HOSPITAL MENU BAR DRAWER -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleHospitalSidebar(false)"></div>
+<aside class="patient-sidebar" id="hospitalSidebar" aria-label="Hospital Menu">
+    <div class="sidebar-header">
+        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">🏥 Hospital Management</div>
+        <button type="button" class="sidebar-close-btn" onclick="toggleHospitalSidebar(false)" aria-label="Close Menu">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="register_doctor.php">➕ Add Doctor</a>
+        <a href="hospital_map.php?id=<?= $hospital_id ?>">🗺️ Map View</a>
+        <a href="edit_hospital_profile.php">✏️ Edit Profile</a>
+        <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
+    </nav>
+</aside>
+
 <div class="container">
 
 <div class="topbar">
-    <div class="brand">Hospital Management</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+        <button type="button" class="sidebar-toggle-btn" onclick="toggleHospitalSidebar(true)">☰ Menu</button>
+        <div class="brand">Hospital Management</div>
+    </div>
     <div>
-        <a href="register_doctor.php">+ Add Doctor</a>
-        <a href="hospital_map.php?id=<?= $hospital_id ?>">Map View</a>
-        <a href="edit_hospital_profile.php">Edit Profile</a>
-        <a href="logout.php">Logout</a>
+        <span>Hospital Portal</span>
     </div>
 </div>
 
@@ -172,6 +187,21 @@ $result = $stmt->get_result();
 </div>
 
 </div>
+
+<script>
+function toggleHospitalSidebar(open) {
+    const sidebar = document.getElementById('hospitalSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (!sidebar || !backdrop) return;
+    if (open) {
+        sidebar.classList.add('open');
+        backdrop.classList.add('open');
+    } else {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+    }
+}
+</script>
 
 </body>
 </html>
