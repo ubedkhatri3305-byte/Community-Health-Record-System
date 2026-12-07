@@ -33,6 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (password_verify($password, $row['password'])) {
 
             /* ✅ SESSION SET */
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                @session_regenerate_id(true);
+            }
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['role'] = $role;
             $_SESSION['name'] = $row['name'];

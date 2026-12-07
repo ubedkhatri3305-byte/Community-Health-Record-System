@@ -10,38 +10,52 @@ $msg = '';
 
 // Handle attachment re-upload / replacement
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'])) {
-    $upload_dir = __DIR__ . "/uploads/";
-    if (!is_dir($upload_dir)) {
-        @mkdir($upload_dir, 0777, true);
-    }
-
-    $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['attachment']['name']));
-    $target = $upload_dir . $safe_name;
-
-    if (@move_uploaded_file($_FILES['attachment']['tmp_name'], $target)) {
-        $bytes = @file_get_contents($target);
-        $mime = !empty($_FILES['attachment']['type']) ? $_FILES['attachment']['type'] : 'application/octet-stream';
-        $relPath = 'uploads/' . $safe_name;
-
-        $hasBlob = false;
-        $chk = $mysqli->query("SHOW COLUMNS FROM `records` LIKE 'file_data'");
-        if ($chk && $chk->num_rows > 0) $hasBlob = true;
-
-        if ($hasBlob && $bytes !== null) {
-            $up = $mysqli->prepare("UPDATE records SET file_path = ?, file_data = ?, file_type = ? WHERE id = ?");
-            $null = NULL;
-            $up->bind_param("sbsi", $relPath, $null, $mime, $id);
-            $up->send_long_data(1, $bytes);
-            $up->execute();
-        } else {
-            $up = $mysqli->prepare("UPDATE records SET file_path = ? WHERE id = ?");
-            $up->bind_param("si", $relPath, $id);
-            $up->execute();
+    if (!is_allowed_upload_extension($_FILES['attachment']['name'])) {
+        $msg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
+    } else {
+        $chkOwn = $mysqli->prepare("SELECT user_id FROM records WHERE id = ?");
+        $chkOwn->bind_param("i", $id);
+        $chkOwn->execute();
+        $ownRow = $chkOwn->get_result()->fetch_assoc();
+        $canEdit = $ownRow && ($role === 'admin' || ($role === 'patient' && (int)$ownRow['user_id'] === (int)$_SESSION['user_id']));
+        if (!$canEdit) {
+            http_response_code(403);
+            exit("Unauthorized");
         }
 
-        $msg = "✅ Attachment uploaded and saved successfully!";
-    } else {
-        $msg = "❌ Failed to upload attachment. Please try again.";
+        $upload_dir = __DIR__ . "/uploads/";
+        if (!is_dir($upload_dir)) {
+            @mkdir($upload_dir, 0777, true);
+        }
+
+        $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['attachment']['name']));
+        $target = $upload_dir . $safe_name;
+
+        if (@move_uploaded_file($_FILES['attachment']['tmp_name'], $target)) {
+            $bytes = @file_get_contents($target);
+            $mime = !empty($_FILES['attachment']['type']) ? $_FILES['attachment']['type'] : 'application/octet-stream';
+            $relPath = 'uploads/' . $safe_name;
+
+            $hasBlob = false;
+            $chk = $mysqli->query("SHOW COLUMNS FROM `records` LIKE 'file_data'");
+            if ($chk && $chk->num_rows > 0) $hasBlob = true;
+
+            if ($hasBlob && $bytes !== null) {
+                $up = $mysqli->prepare("UPDATE records SET file_path = ?, file_data = ?, file_type = ? WHERE id = ?");
+                $null = NULL;
+                $up->bind_param("sbsi", $relPath, $null, $mime, $id);
+                $up->send_long_data(1, $bytes);
+                $up->execute();
+            } else {
+                $up = $mysqli->prepare("UPDATE records SET file_path = ? WHERE id = ?");
+                $up->bind_param("si", $relPath, $id);
+                $up->execute();
+            }
+
+            $msg = "✅ Attachment uploaded and saved successfully!";
+        } else {
+            $msg = "❌ Failed to upload attachment. Please try again.";
+        }
     }
 }
 
@@ -49,10 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'
 if ($role === 'patient') {
     $stmt = $mysqli->prepare("SELECT r.*, u.name AS patient_name FROM records r JOIN users u ON r.user_id = u.id WHERE r.id=? AND r.user_id=?");
     $stmt->bind_param("ii", $id, $_SESSION['user_id']);
-} else {
+} elseif ($role === 'doctor' || $role === 'admin') {
     // Doctors and admins can view any patient record
     $stmt = $mysqli->prepare("SELECT r.*, u.name AS patient_name FROM records r JOIN users u ON r.user_id = u.id WHERE r.id=?");
     $stmt->bind_param("i", $id);
+} else {
+    http_response_code(403);
+    exit("Unauthorized");
 }
 $stmt->execute();
 $record = $stmt->get_result()->fetch_assoc();

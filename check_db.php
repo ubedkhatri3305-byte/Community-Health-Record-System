@@ -1,5 +1,7 @@
 <?php
 require 'config.php';
+ensure_logged_in();
+ensure_role('admin');
 
 header('Content-Type: text/html; charset=utf-8');
 

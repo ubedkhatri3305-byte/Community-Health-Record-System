@@ -4,6 +4,14 @@ if (ob_get_level() === 0) {
     ob_start();
 }
 
+// Security Headers
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=()');
+}
+
 // Set standard timezone (Asia/Kolkata +05:30) for consistent timestamps across all environments
 date_default_timezone_set('Asia/Kolkata');
 
@@ -484,4 +492,21 @@ function current_user($mysqli) {
     $stmt->bind_param("i", $_SESSION['user_id']);
     $stmt->execute();
     return $stmt->get_result()->fetch_assoc();
+}
+
+// Strict upload extension whitelist to block executable files (PHP, JS, HTML, etc.)
+function is_allowed_upload_extension(string $filename): bool {
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    return in_array($ext, ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'doc', 'docx', 'txt'], true);
+}
+
+// Ownership & role authorization helper for patient records/reports
+function can_access_patient_data(int $patientId, ?int $labId = null): bool {
+    $uid  = (int)($_SESSION['user_id'] ?? 0);
+    $role = $_SESSION['role'] ?? '';
+    if (!$uid) return false;
+    if ($role === 'admin' || $role === 'doctor') return true;
+    if ($role === 'patient' && $uid === $patientId) return true;
+    if ($role === 'laboratory' && $labId !== null && $uid === $labId) return true;
+    return false;
 }

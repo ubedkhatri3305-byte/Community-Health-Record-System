@@ -17,39 +17,65 @@ $uploadMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['replacement_file']['name'])) {
     $rec_id_post = (int)($_POST['record_id'] ?? 0);
     $rep_id_post = (int)($_POST['report_id'] ?? 0);
-    
-    $upload_dir = __DIR__ . "/uploads/";
-    if (!is_dir($upload_dir)) {
-        @mkdir($upload_dir, 0777, true);
-    }
-    
-    $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['replacement_file']['name']));
-    $target = $upload_dir . $safe_name;
-    
-    if (@move_uploaded_file($_FILES['replacement_file']['tmp_name'], $target)) {
-        $bytes = @file_get_contents($target);
-        $mime = !empty($_FILES['replacement_file']['type']) ? $_FILES['replacement_file']['type'] : 'application/octet-stream';
-        
-        if ($rec_id_post > 0) {
-            $stmt = $mysqli->prepare("UPDATE records SET file_path = ?, file_data = ?, file_type = ? WHERE id = ?");
-            $relPath = 'uploads/' . $safe_name;
-            $null = NULL;
-            $stmt->bind_param("sbsi", $relPath, $null, $mime, $rec_id_post);
-            $stmt->send_long_data(1, $bytes);
-            $stmt->execute();
-            header("Location: view_report.php?record_id=" . $rec_id_post);
-            exit;
-        } elseif ($rep_id_post > 0) {
-            $stmt = $mysqli->prepare("UPDATE lab_reports SET report_file = ?, file_data = ?, file_type = ? WHERE id = ?");
-            $null = NULL;
-            $stmt->bind_param("sbsi", $safe_name, $null, $mime, $rep_id_post);
-            $stmt->send_long_data(1, $bytes);
-            $stmt->execute();
-            header("Location: view_report.php?id=" . $rep_id_post);
-            exit;
-        }
+
+    if (!is_allowed_upload_extension($_FILES['replacement_file']['name'])) {
+        $uploadMsg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
     } else {
-        $uploadMsg = "❌ Could not upload file. Please try again.";
+        $authorized = false;
+        if ($rec_id_post > 0) {
+            $chk = $mysqli->prepare("SELECT user_id FROM records WHERE id = ?");
+            $chk->bind_param("i", $rec_id_post);
+            $chk->execute();
+            if ($r = $chk->get_result()->fetch_assoc()) {
+                $authorized = ($_SESSION['role'] === 'admin') || ($_SESSION['role'] === 'patient' && (int)$r['user_id'] === (int)$_SESSION['user_id']);
+            }
+        } elseif ($rep_id_post > 0) {
+            $chk = $mysqli->prepare("SELECT lab_id FROM lab_reports WHERE id = ?");
+            $chk->bind_param("i", $rep_id_post);
+            $chk->execute();
+            if ($r = $chk->get_result()->fetch_assoc()) {
+                $authorized = ($_SESSION['role'] === 'admin') || ($_SESSION['role'] === 'laboratory' && (int)$r['lab_id'] === (int)$_SESSION['user_id']);
+            }
+        }
+
+        if (!$authorized) {
+            http_response_code(403);
+            exit("Unauthorized");
+        }
+
+        $upload_dir = __DIR__ . "/uploads/";
+        if (!is_dir($upload_dir)) {
+            @mkdir($upload_dir, 0777, true);
+        }
+        
+        $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['replacement_file']['name']));
+        $target = $upload_dir . $safe_name;
+        
+        if (@move_uploaded_file($_FILES['replacement_file']['tmp_name'], $target)) {
+            $bytes = @file_get_contents($target);
+            $mime = !empty($_FILES['replacement_file']['type']) ? $_FILES['replacement_file']['type'] : 'application/octet-stream';
+            
+            if ($rec_id_post > 0) {
+                $stmt = $mysqli->prepare("UPDATE records SET file_path = ?, file_data = ?, file_type = ? WHERE id = ?");
+                $relPath = 'uploads/' . $safe_name;
+                $null = NULL;
+                $stmt->bind_param("sbsi", $relPath, $null, $mime, $rec_id_post);
+                $stmt->send_long_data(1, $bytes);
+                $stmt->execute();
+                header("Location: view_report.php?record_id=" . $rec_id_post);
+                exit;
+            } elseif ($rep_id_post > 0) {
+                $stmt = $mysqli->prepare("UPDATE lab_reports SET report_file = ?, file_data = ?, file_type = ? WHERE id = ?");
+                $null = NULL;
+                $stmt->bind_param("sbsi", $safe_name, $null, $mime, $rep_id_post);
+                $stmt->send_long_data(1, $bytes);
+                $stmt->execute();
+                header("Location: view_report.php?id=" . $rep_id_post);
+                exit;
+            }
+        } else {
+            $uploadMsg = "❌ Could not upload file. Please try again.";
+        }
     }
 }
 
@@ -67,6 +93,10 @@ if ($report_id > 0) {
         $stmt->execute();
         $report = $stmt->get_result()->fetch_assoc();
         if ($report) {
+            if (!can_access_patient_data((int)($report['patient_id'] ?? 0), (int)($report['lab_id'] ?? 0))) {
+                http_response_code(403);
+                exit("Unauthorized access to report.");
+            }
             $reportInfo = $report;
             $db_filename = $report['report_file'] ?? '';
             $fileBlob = $report['file_data'] ?? null;
@@ -83,6 +113,10 @@ if ($record_id > 0) {
         $stmt->execute();
         $rec = $stmt->get_result()->fetch_assoc();
         if ($rec) {
+            if (!can_access_patient_data((int)($rec['user_id'] ?? 0))) {
+                http_response_code(403);
+                exit("Unauthorized access to record.");
+            }
             $recordInfo = $rec;
             $db_filename = basename($rec['file_path'] ?? '');
             $fileBlob = $rec['file_data'] ?? null;

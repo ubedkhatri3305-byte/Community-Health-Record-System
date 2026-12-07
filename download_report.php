@@ -25,6 +25,10 @@ if ($report_id > 0) {
         $report = $stmt->get_result()->fetch_assoc();
 
         if ($report) {
+            if (!can_access_patient_data((int)($report['patient_id'] ?? 0), (int)($report['lab_id'] ?? 0))) {
+                http_response_code(403);
+                exit("Unauthorized download.");
+            }
             $db_filename = $report['report_file'] ?? '';
             $fileBlob = $report['file_data'] ?? null;
             $cleanTest = preg_replace('/[^a-zA-Z0-9_-]/', '_', $report['test_name'] ?? 'Lab_Report');
@@ -42,6 +46,10 @@ if ($record_id > 0) {
         $stmt->execute();
         $rec = $stmt->get_result()->fetch_assoc();
         if ($rec) {
+            if (!can_access_patient_data((int)($rec['user_id'] ?? 0))) {
+                http_response_code(403);
+                exit("Unauthorized download.");
+            }
             $db_filename = basename($rec['file_path'] ?? '');
             $fileBlob = $rec['file_data'] ?? null;
             $cleanTitle = preg_replace('/[^a-zA-Z0-9_-]/', '_', $rec['title'] ?? 'Record');

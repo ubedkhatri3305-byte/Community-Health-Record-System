@@ -17,7 +17,14 @@ if (isset($_GET['delete'])) {
     $doctor_id = (int)$_GET['delete'];
 
     try {
-        @$mysqli->query("DELETE FROM doctor_profiles WHERE doctor_id = $doctor_id");
+        $stmtProf = $mysqli->prepare("
+            DELETE dp FROM doctor_profiles dp
+            JOIN users u ON u.id = dp.doctor_id
+            WHERE dp.doctor_id = ? AND u.hospital_id = ? AND u.role = 'doctor'
+        ");
+        $stmtProf->bind_param("ii", $doctor_id, $hospital_id);
+        $stmtProf->execute();
+
         $stmt = $mysqli->prepare("
             DELETE FROM users 
             WHERE id=? AND hospital_id=? AND role='doctor'
@@ -59,7 +66,7 @@ $result = $stmt->get_result();
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hospital Doctor Management - CHR</title>
+<title>Hospital Management - CHR</title>
 <meta name="theme-color" content="#3b99ae">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -83,7 +90,7 @@ $result = $stmt->get_result();
 <div class="container">
 
 <div class="topbar">
-    <div class="brand">Doctor Management</div>
+    <div class="brand">Hospital Management</div>
     <div>
         <a href="register_doctor.php">+ Add Doctor</a>
         <a href="hospital_map.php?id=<?= $hospital_id ?>">Map View</a>

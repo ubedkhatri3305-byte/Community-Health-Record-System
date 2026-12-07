@@ -89,7 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt_prof->execute();
 
                     // Update qualification in users table if column exists
-                    @$mysqli->query("UPDATE users SET qualification = '" . $mysqli->real_escape_string($qualification) . "' WHERE id = " . (int)$new_doc_id);
+                    $qUpd = @$mysqli->prepare("UPDATE users SET qualification = ? WHERE id = ?");
+                    if ($qUpd) {
+                        $qUpd->bind_param("si", $qualification, $new_doc_id);
+                        $qUpd->execute();
+                    }
 
                     header("Location: hospital_dashboard.php");
                     exit;

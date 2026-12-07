@@ -26,6 +26,9 @@ if (!$app) {
 /* UPLOAD REPORT */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($_FILES['report']['name'])) {
+        if (!is_allowed_upload_extension($_FILES['report']['name'])) {
+            $msg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
+        } else {
         $upload_dir = __DIR__ . "/uploads/";
         if (!is_dir($upload_dir)) {
             @mkdir($upload_dir, 0777, true);
@@ -105,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } else {
             $msg = "File upload failed. Please try again.";
+        }
         }
     } else {
         $msg = "Please choose a file to upload.";

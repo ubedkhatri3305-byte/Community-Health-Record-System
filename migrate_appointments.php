@@ -1,5 +1,7 @@
 <?php
 require 'config.php';
+ensure_logged_in();
+ensure_role('admin');
 
 /* Run only by admin/developer – add rescheduled columns if missing */
 $queries = [
