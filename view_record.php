@@ -23,24 +23,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'
             exit("Unauthorized");
         }
 
+        $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['attachment']['name']));
+        $bytes = @file_get_contents($_FILES['attachment']['tmp_name']);
+        $mime = !empty($_FILES['attachment']['type']) ? $_FILES['attachment']['type'] : 'application/octet-stream';
+        $relPath = 'uploads/' . $safe_name;
+
         $upload_dir = __DIR__ . "/uploads/";
-        if (!is_dir($upload_dir)) {
-            @mkdir($upload_dir, 0777, true);
+        if (is_dir($upload_dir) && is_writable($upload_dir)) {
+            @move_uploaded_file($_FILES['attachment']['tmp_name'], $upload_dir . $safe_name);
         }
 
-        $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['attachment']['name']));
-        $target = $upload_dir . $safe_name;
-
-        if (@move_uploaded_file($_FILES['attachment']['tmp_name'], $target)) {
-            $bytes = @file_get_contents($target);
-            $mime = !empty($_FILES['attachment']['type']) ? $_FILES['attachment']['type'] : 'application/octet-stream';
-            $relPath = 'uploads/' . $safe_name;
-
+        if ($bytes !== false && strlen($bytes) > 0) {
             $hasBlob = false;
             $chk = $mysqli->query("SHOW COLUMNS FROM `records` LIKE 'file_data'");
             if ($chk && $chk->num_rows > 0) $hasBlob = true;
 
-            if ($hasBlob && $bytes !== null) {
+            if ($hasBlob) {
                 $up = $mysqli->prepare("UPDATE records SET file_path = ?, file_data = ?, file_type = ? WHERE id = ?");
                 $null = NULL;
                 $up->bind_param("sbsi", $relPath, $null, $mime, $id);
@@ -54,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'
 
             $msg = "✅ Attachment uploaded and saved successfully!";
         } else {
-            $msg = "❌ Failed to upload attachment. Please try again.";
+            $msg = "❌ Failed to read attachment. Please try again.";
         }
     }
 }

@@ -29,39 +29,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_allowed_upload_extension($_FILES['report']['name'])) {
             $msg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
         } else {
-        $upload_dir = __DIR__ . "/uploads/";
-        if (!is_dir($upload_dir)) {
-            @mkdir($upload_dir, 0777, true);
-        }
+            $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['report']['name']));
+            $file_bytes = @file_get_contents($_FILES['report']['tmp_name']);
+            $file_mime = !empty($_FILES['report']['type']) ? $_FILES['report']['type'] : 'application/octet-stream';
 
-        $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['report']['name']));
-        $target = $upload_dir . $safe_name;
-
-        $uploaded = false;
-        if (@move_uploaded_file($_FILES['report']['tmp_name'], $target)) {
-            $uploaded = true;
-        } else {
-            $temp_dir = sys_get_temp_dir() . "/uploads/";
-            if (!is_dir($temp_dir)) {
-                @mkdir($temp_dir, 0777, true);
-            }
-            if (@move_uploaded_file($_FILES['report']['tmp_name'], $temp_dir . $safe_name)) {
-                $uploaded = true;
-                @copy($temp_dir . $safe_name, $target);
-            }
-        }
-
-        if ($uploaded) {
-            try {
-                $actualPath = file_exists($target) ? $target : ((isset($temp_dir) ? $temp_dir : sys_get_temp_dir() . '/uploads/') . $safe_name);
-                $file_bytes = file_exists($actualPath) ? @file_get_contents($actualPath) : null;
-                $file_mime = !empty($_FILES['report']['type']) ? $_FILES['report']['type'] : 'application/octet-stream';
-
-                $hasBlobCol = false;
-                $checkCol = $mysqli->query("SHOW COLUMNS FROM `lab_reports` LIKE 'file_data'");
-                if ($checkCol && $checkCol->num_rows > 0) {
-                    $hasBlobCol = true;
+            $upload_dir = __DIR__ . "/uploads/";
+            if (is_dir($upload_dir) && is_writable($upload_dir)) {
+                @move_uploaded_file($_FILES['report']['tmp_name'], $upload_dir . $safe_name);
+            } else {
+                $temp_dir = sys_get_temp_dir() . "/uploads/";
+                if (!is_dir($temp_dir)) {
+                    @mkdir($temp_dir, 0777, true);
                 }
+                @move_uploaded_file($_FILES['report']['tmp_name'], $temp_dir . $safe_name);
+            }
+
+            if ($file_bytes !== false && strlen($file_bytes) > 0) {
+                try {
+                    $checkCol = $mysqli->query("SHOW COLUMNS FROM `lab_reports` LIKE 'file_data'");
+                    if ($checkCol && $checkCol->num_rows === 0) {
+                        @$mysqli->query("ALTER TABLE `lab_reports` ADD COLUMN `file_data` LONGBLOB NULL DEFAULT NULL, ADD COLUMN `file_type` VARCHAR(100) NULL DEFAULT NULL");
+                        $checkCol = $mysqli->query("SHOW COLUMNS FROM `lab_reports` LIKE 'file_data'");
+                    }
+                    $hasBlobCol = ($checkCol && $checkCol->num_rows > 0);
 
                 if ($hasBlobCol && $file_bytes !== null && strlen($file_bytes) > 0) {
                     $stmt = $mysqli->prepare("

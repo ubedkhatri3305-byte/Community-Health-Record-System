@@ -171,7 +171,7 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
                         <?php endif; ?>
                         <a href="delete_record.php?id=<?= $r['id'] ?>"
                            style="color:#ef4444;font-size:12px;font-weight:600;text-decoration:none;padding:3px 5px;"
-                           onclick="return confirm('Delete this record?')">🗑</a>
+                           onclick="return deleteSidebarItem(event, this, 'Delete this record?')">🗑</a>
                     </div>
                 </div>
             <?php endwhile; ?>
@@ -197,7 +197,7 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
                         <a href="download_report.php?id=<?= (int)$r['id'] ?>" download class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">📥 Download</a>
                         <a href="delete_report.php?id=<?= $r['id'] ?>"
                            class="delete-btn"
-                           onclick="return confirm('Delete this report?')">🗑</a>
+                           onclick="return deleteSidebarItem(event, this, 'Delete this report?')">🗑</a>
                     </div>
                 </div>
             <?php endwhile; ?>
@@ -470,6 +470,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <!-- SIDEBAR & LIVE TOKEN POLLING -->
 <script>
+function deleteSidebarItem(event, linkEl, confirmMsg) {
+    if (event) event.preventDefault();
+    if (!confirm(confirmMsg)) return false;
+    const url = linkEl.getAttribute('href') + '&ajax=1';
+    const row = linkEl.closest('.row');
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json())
+        .then(data => {
+            if (data && data.ok && row) {
+                row.style.transition = 'opacity 0.2s ease';
+                row.style.opacity = '0';
+                setTimeout(() => row.remove(), 200);
+            } else {
+                alert('Could not delete item.');
+            }
+        })
+        .catch(() => { window.location.href = linkEl.getAttribute('href'); });
+    return false;
+}
+
 function togglePatientSidebar(open) {
     const sidebar = document.getElementById('patientSidebar');
     const backdrop = document.getElementById('sidebarBackdrop');

@@ -43,18 +43,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['replacement_file'][
             exit("Unauthorized");
         }
 
-        $upload_dir = __DIR__ . "/uploads/";
-        if (!is_dir($upload_dir)) {
-            @mkdir($upload_dir, 0777, true);
-        }
-        
         $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['replacement_file']['name']));
-        $target = $upload_dir . $safe_name;
-        
-        if (@move_uploaded_file($_FILES['replacement_file']['tmp_name'], $target)) {
-            $bytes = @file_get_contents($target);
-            $mime = !empty($_FILES['replacement_file']['type']) ? $_FILES['replacement_file']['type'] : 'application/octet-stream';
-            
+        $bytes = @file_get_contents($_FILES['replacement_file']['tmp_name']);
+        $mime = !empty($_FILES['replacement_file']['type']) ? $_FILES['replacement_file']['type'] : 'application/octet-stream';
+
+        $upload_dir = __DIR__ . "/uploads/";
+        if (is_dir($upload_dir) && is_writable($upload_dir)) {
+            @move_uploaded_file($_FILES['replacement_file']['tmp_name'], $upload_dir . $safe_name);
+        }
+
+        if ($bytes !== false && strlen($bytes) > 0) {
             if ($rec_id_post > 0) {
                 $stmt = $mysqli->prepare("UPDATE records SET file_path = ?, file_data = ?, file_type = ? WHERE id = ?");
                 $relPath = 'uploads/' . $safe_name;
@@ -74,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['replacement_file'][
                 exit;
             }
         } else {
-            $uploadMsg = "❌ Could not upload file. Please try again.";
+            $uploadMsg = "❌ Could not read uploaded file. Please try again.";
         }
     }
 }
@@ -196,16 +194,8 @@ foreach ($candidates as $cand) {
     }
 }
 
-// If missing on disk but exists in DB blob, restore it immediately
-if (!$filePath && !empty($fileBlob)) {
-    $restorePath = $upload_dir . $clean_name;
-    if (@file_put_contents($restorePath, $fileBlob) !== false) {
-        $filePath = $restorePath;
-    }
-}
-
 // Fallback UI if file is unavailable on both disk and database blob
-if (!$filePath) {
+if (!$filePath && empty($fileBlob)) {
     $role = $_SESSION['role'] ?? 'patient';
     $backUrl = ($role === 'doctor') ? 'dashboard_doctor.php' : (($role === 'laboratory') ? 'laboratory_dashboard.php' : (($role === 'hospital') ? 'hospital_dashboard.php' : 'dashboard_patient.php'));
     ?>
@@ -283,7 +273,7 @@ while (ob_get_level()) {
     ob_end_clean();
 }
 
-$ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+$ext = strtolower(pathinfo($filePath ?: $clean_name, PATHINFO_EXTENSION));
 $mimeMap = [
     'pdf'  => 'application/pdf',
     'png'  => 'image/png',
@@ -295,7 +285,7 @@ $mimeMap = [
 ];
 
 $mimeType = $blobMime ?: ($mimeMap[$ext] ?? 'application/octet-stream');
-if ($mimeType === 'application/octet-stream' && function_exists('mime_content_type')) {
+if ($mimeType === 'application/octet-stream' && $filePath && function_exists('mime_content_type')) {
     $detected = @mime_content_type($filePath);
     if ($detected) {
         $mimeType = $detected;
@@ -304,8 +294,12 @@ if ($mimeType === 'application/octet-stream' && function_exists('mime_content_ty
 
 header('Content-Type: ' . $mimeType);
 header('Content-Disposition: inline; filename="' . str_replace('"', '', $clean_name) . '"');
-header('Content-Length: ' . filesize($filePath));
+header('Content-Length: ' . ($filePath ? filesize($filePath) : strlen($fileBlob)));
 header('Cache-Control: public, max-age=86400');
 
-readfile($filePath);
+if ($filePath) {
+    readfile($filePath);
+} else {
+    echo $fileBlob;
+}
 exit;

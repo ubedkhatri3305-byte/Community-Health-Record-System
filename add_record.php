@@ -12,61 +12,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $record_date = !empty($_POST['record_date']) ? $_POST['record_date'] : date('Y-m-d');
 
     $file_path = NULL;
+    $file_bytes = null;
+    $file_mime = 'application/octet-stream';
 
     // Upload file
     if (!empty($_FILES['report']['name'])) {
         if (!is_allowed_upload_extension($_FILES['report']['name'])) {
             $error = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
         } else {
-        $upload_dir = "uploads/";
-        if (!is_dir($upload_dir)) {
-            @mkdir($upload_dir, 0777, true);
-        }
+            $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['report']['name']));
+            $file_path = "uploads/" . $safe_name;
+            $file_mime = !empty($_FILES['report']['type']) ? $_FILES['report']['type'] : 'application/octet-stream';
+            $file_bytes = @file_get_contents($_FILES['report']['tmp_name']);
 
-        $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['report']['name']));
-        $target = $upload_dir . $safe_name;
-
-        if (@move_uploaded_file($_FILES['report']['tmp_name'], $target)) {
-            $file_path = $target;
-        } else {
-            $temp_dir = sys_get_temp_dir() . "/uploads/";
-            if (!is_dir($temp_dir)) {
-                @mkdir($temp_dir, 0777, true);
-            }
-            if (@move_uploaded_file($_FILES['report']['tmp_name'], $temp_dir . $safe_name)) {
-                $file_path = "uploads/" . $safe_name;
+            $upload_dir = __DIR__ . "/uploads/";
+            if (is_dir($upload_dir) && is_writable($upload_dir)) {
+                @move_uploaded_file($_FILES['report']['tmp_name'], $upload_dir . $safe_name);
             } else {
+                $temp_dir = sys_get_temp_dir() . "/uploads/";
+                if (!is_dir($temp_dir)) {
+                    @mkdir($temp_dir, 0777, true);
+                }
+                @move_uploaded_file($_FILES['report']['tmp_name'], $temp_dir . $safe_name);
+            }
+
+            if ($file_bytes === false || strlen($file_bytes) === 0) {
                 $error = "File upload failed!";
             }
-        }
         }
     }
 
     // Save record
     if ($error === "") {
         try {
-            $file_bytes = null;
-            $file_mime = !empty($_FILES['report']['type']) ? $_FILES['report']['type'] : 'application/octet-stream';
-            if ($file_path) {
-                $checkPaths = [
-                    __DIR__ . '/' . $file_path,
-                    $file_path,
-                    sys_get_temp_dir() . '/' . basename($file_path),
-                    sys_get_temp_dir() . '/uploads/' . basename($file_path)
-                ];
-                foreach ($checkPaths as $cp) {
-                    if (file_exists($cp) && is_file($cp)) {
-                        $file_bytes = @file_get_contents($cp);
-                        break;
-                    }
-                }
-            }
-
-            $hasBlobCol = false;
             $checkCol = $mysqli->query("SHOW COLUMNS FROM `records` LIKE 'file_data'");
-            if ($checkCol && $checkCol->num_rows > 0) {
-                $hasBlobCol = true;
+            if ($checkCol && $checkCol->num_rows === 0) {
+                @$mysqli->query("ALTER TABLE `records` ADD COLUMN `file_data` LONGBLOB NULL DEFAULT NULL, ADD COLUMN `file_type` VARCHAR(100) NULL DEFAULT NULL");
+                $checkCol = $mysqli->query("SHOW COLUMNS FROM `records` LIKE 'file_data'");
             }
+            $hasBlobCol = ($checkCol && $checkCol->num_rows > 0);
 
             if ($hasBlobCol && $file_bytes !== null && strlen($file_bytes) > 0) {
                 $stmt = $mysqli->prepare("

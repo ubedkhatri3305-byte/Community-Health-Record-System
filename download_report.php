@@ -9,6 +9,7 @@ $filename  = isset($_GET['file']) ? trim($_GET['file']) : '';
 $db_filename = '';
 $displayName = '';
 $fileBlob = null;
+$blobMime = null;
 
 // 1. Check lab_reports by id
 if ($report_id > 0) {
@@ -31,6 +32,7 @@ if ($report_id > 0) {
             }
             $db_filename = $report['report_file'] ?? '';
             $fileBlob = $report['file_data'] ?? null;
+            $blobMime = $report['file_type'] ?? null;
             $cleanTest = preg_replace('/[^a-zA-Z0-9_-]/', '_', $report['test_name'] ?? 'Lab_Report');
             $ext = pathinfo($db_filename, PATHINFO_EXTENSION);
             $displayName = $cleanTest . '_' . ($report['patient_name'] ?? 'patient') . '.' . ($ext ?: 'pdf');
@@ -52,6 +54,7 @@ if ($record_id > 0) {
             }
             $db_filename = basename($rec['file_path'] ?? '');
             $fileBlob = $rec['file_data'] ?? null;
+            $blobMime = $rec['file_type'] ?? null;
             $cleanTitle = preg_replace('/[^a-zA-Z0-9_-]/', '_', $rec['title'] ?? 'Record');
             $ext = pathinfo($db_filename, PATHINFO_EXTENSION);
             $displayName = $cleanTitle . '_' . ($rec['record_date'] ?? date('Y-m-d')) . '.' . ($ext ?: 'pdf');
@@ -115,15 +118,7 @@ foreach ($candidates as $cand) {
     }
 }
 
-// Restore from blob if missing from disk
-if (!$filePath && !empty($fileBlob)) {
-    $restorePath = $upload_dir . $clean_name;
-    if (@file_put_contents($restorePath, $fileBlob) !== false) {
-        $filePath = $restorePath;
-    }
-}
-
-if (!$filePath) {
+if (!$filePath && empty($fileBlob)) {
     ?>
     <!DOCTYPE html>
     <html lang="en">
@@ -154,8 +149,8 @@ while (ob_get_level()) {
     ob_end_clean();
 }
 
-$mimeType = 'application/octet-stream';
-if (function_exists('mime_content_type')) {
+$mimeType = $blobMime ?: 'application/octet-stream';
+if ($mimeType === 'application/octet-stream' && $filePath && function_exists('mime_content_type')) {
     $detected = @mime_content_type($filePath);
     if ($detected) {
         $mimeType = $detected;
@@ -168,7 +163,11 @@ header('Content-Disposition: attachment; filename="' . str_replace('"', '', $dow
 header('Expires: 0');
 header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
 header('Pragma: public');
-header('Content-Length: ' . filesize($filePath));
+header('Content-Length: ' . ($filePath ? filesize($filePath) : strlen($fileBlob)));
 
-readfile($filePath);
+if ($filePath) {
+    readfile($filePath);
+} else {
+    echo $fileBlob;
+}
 exit;
