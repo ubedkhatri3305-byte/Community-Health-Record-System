@@ -186,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input class="input" name="password" type="password" placeholder="Strong Password" data-strong-password="1" required>
 
 <!-- LIVE LOCATION -->
-<button type="button" class="btn" id="useLocationBtn"> Use My Location</button>
+<button type="button" class="btn" id="useLocationBtn">📍 Use My Location</button>
 
 <label>Country</label>
 <select name="country" id="country" class="input" required >
@@ -219,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!-- OPERATING HOURS (WORKING TIME) -->
 <div style="margin-top:14px;background:#f8fafc;padding:14px;border-radius:14px;border:1px solid #d5e8ef;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);"> Operating Hours (Working Time)</label>
+        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);">🕐 Operating Hours (Working Time)</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="quick-badge js-quick-hours" data-open="08:00" data-close="20:00">8 AM - 8 PM</span>
             <span class="quick-badge js-quick-hours" data-open="09:00" data-close="18:00">9 AM - 6 PM</span>
@@ -245,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="coord-box">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div>
-            <strong style="color:var(--primary-dark);font-size:14px;"> GPS Map Coordinates</strong>
+            <strong style="color:var(--primary-dark);font-size:14px;">📍 GPS Map Coordinates</strong>
             <div style="font-size:12px;color:var(--text-muted);">Enables patients to find you on the interactive map &amp; get accurate driving distance</div>
         </div>
         <button type="button" class="gps-btn" id="fetchGpsBtn">🎯 Fetch Live GPS Location
