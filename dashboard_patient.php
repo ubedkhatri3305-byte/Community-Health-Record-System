@@ -128,15 +128,15 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="togglePatientSidebar(false)"></div>
 <aside class="patient-sidebar" id="patientSidebar" aria-label="Patient Sidebar">
     <div class="sidebar-header">
-        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">ðŸ‘¤ <?= htmlspecialchars($user['name']) ?></div>
-        <button type="button" class="sidebar-close-btn" onclick="togglePatientSidebar(false)" aria-label="Close Sidebar">âœ•</button>
+        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">👤 <?= htmlspecialchars($user['name']) ?></div>
+        <button type="button" class="sidebar-close-btn" onclick="togglePatientSidebar(false)" aria-label="Close Sidebar">✕</button>
     </div>
 
     <nav class="sidebar-nav">
-        <a href="patient_prescriptions.php">ðŸ’Š My Prescriptions</a>
-        <a href="notification.php">ðŸ”” Notifications</a>
-        <a href="edit_patient_profile.php">âœï¸ Edit Profile</a>
-        <a href="logout.php" class="sidebar-logout">ðŸšª Logout</a>
+        <a href="patient_prescriptions.php">💊 My Prescriptions</a>
+        <a href="notification.php">🔔 Notifications</a>
+        <a href="edit_patient_profile.php">✏️ Edit Profile</a>
+        <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
     </nav>
 
     <!-- PROFILE -->
@@ -160,18 +160,18 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
                     <div>
                         <strong style="font-size:13px;color:var(--primary-dark);"><?=htmlspecialchars($r['title'])?></strong>
                         <div style="font-size:11px;color:var(--text-secondary);">
-                            ðŸ“… <?=htmlspecialchars($r['record_date'])?>
+                            📅 <?=htmlspecialchars($r['record_date'])?>
                         </div>
                     </div>
                     <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-                        <a href="view_record.php?id=<?= $r['id'] ?>" class="btn" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">ðŸ‘ Details</a>
+                        <a href="view_record.php?id=<?= $r['id'] ?>" class="btn" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">👁 Details</a>
                         <?php if(!empty($r['file_path'])): ?>
-                            <a href="view_report.php?record_id=<?= $r['id'] ?>" target="_blank" class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">ðŸ“„ File</a>
-                            <a href="download_report.php?record_id=<?= $r['id'] ?>" class="btn btn-gray" style="width:auto;padding:4px 8px;font-size:11px;" title="Download">â¬‡</a>
+                            <a href="view_report.php?record_id=<?= $r['id'] ?>" target="_blank" class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">📄 File</a>
+                            <a href="download_report.php?record_id=<?= $r['id'] ?>" class="btn btn-gray" style="width:auto;padding:4px 8px;font-size:11px;" title="Download">⬇</a>
                         <?php endif; ?>
                         <a href="delete_record.php?id=<?= $r['id'] ?>"
                            style="color:#ef4444;font-size:12px;font-weight:600;text-decoration:none;padding:3px 5px;"
-                           onclick="return deleteSidebarItem(event, this, 'Delete this record?')">ðŸ—‘</a>
+                           onclick="return deleteSidebarItem(event, this, 'Delete this record?')">🗑</a>
                     </div>
                 </div>
             <?php endwhile; ?>
@@ -180,7 +180,7 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 
     <!-- LAB REPORTS -->
     <div class="card" style="padding:16px;">
-        <h3 class="header-title" style="margin-bottom:8px;">ðŸ§ª Lab Reports</h3>
+        <h3 class="header-title" style="margin-bottom:8px;">🧪 Lab Reports</h3>
         <?php if($reports->num_rows === 0): ?>
             <p style="color:var(--text-muted);font-size:13px;margin:0;">No lab reports uploaded yet.</p>
         <?php else: ?>
@@ -189,15 +189,15 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
                     <div>
                         <b style="font-size:13px;"><?=htmlspecialchars($r['test_name'])?></b><br>
                         <small style="color:var(--text-muted);font-size:11px;">
-                            ðŸ“… <?= !empty($r['uploaded_at']) ? htmlspecialchars($r['uploaded_at']) : 'Recent' ?>
+                            📅 <?= !empty($r['uploaded_at']) ? htmlspecialchars($r['uploaded_at']) : 'Recent' ?>
                         </small>
                     </div>
                     <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-                        <a href="view_report.php?id=<?= (int)$r['id'] ?>" target="_blank" class="btn" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">ðŸ‘ï¸ View</a>
-                        <a href="download_report.php?id=<?= (int)$r['id'] ?>" download class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">ðŸ“¥ Download</a>
+                        <a href="view_report.php?id=<?= (int)$r['id'] ?>" target="_blank" class="btn" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">👁️ View</a>
+                        <a href="download_report.php?id=<?= (int)$r['id'] ?>" download class="btn btn-success" style="width:auto;padding:4px 9px;font-size:11px;box-shadow:none;">📥 Download</a>
                         <a href="delete_report.php?id=<?= $r['id'] ?>"
                            class="delete-btn"
-                           onclick="return deleteSidebarItem(event, this, 'Delete this report?')">ðŸ—‘</a>
+                           onclick="return deleteSidebarItem(event, this, 'Delete this report?')">🗑</a>
                     </div>
                 </div>
             <?php endwhile; ?>
@@ -210,7 +210,7 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 <!-- TOPBAR -->
 <div class="topbar">
     <div style="display:flex;align-items:center;gap:12px;">
-        <button type="button" class="sidebar-toggle-btn" onclick="togglePatientSidebar(true)">â˜° Menu</button>
+        <button type="button" class="sidebar-toggle-btn" onclick="togglePatientSidebar(true)">☰ Menu</button>
         <div class="brand">CHR</div>
     </div>
     <div>
@@ -222,7 +222,7 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 <!-- TODAY'S RUNNING APPOINTMENT (AUTOMATICALLY ON TOP) -->
 <div class="card" style="margin-bottom:20px;border-left:5px solid var(--primary);background:linear-gradient(120deg, rgba(255,255,255,0.97) 0%, rgba(232,246,249,0.95) 100%);">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <h3 class="header-title" style="margin:0;">ðŸŽ« Today's Running Appointment &amp; Live Token</h3>
+        <h3 class="header-title" style="margin:0;">🎫 Today's Running Appointment &amp; Live Token</h3>
         <span class="badge badge-accepted">Live Queue &bull; <?= date('d M Y') ?></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
@@ -232,23 +232,23 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
             if ($runTok === 0) {
                 $turnText = 'Queue not started yet';
             } elseif ($runTok === $yourTok) {
-                $turnText = 'ðŸ”” Now Serving Your Token!';
+                $turnText = '🔔 Now Serving Your Token!';
             } elseif ($yourTok - $runTok === 1) {
-                $turnText = 'â° ~15 mins away (You are next!)';
+                $turnText = '⏰ ~15 mins away (You are next!)';
             } elseif ($yourTok > $runTok) {
-                $turnText = 'â³ ' . ($yourTok - $runTok) . ' patient(s) ahead';
+                $turnText = '⏳ ' . ($yourTok - $runTok) . ' patient(s) ahead';
             } else {
-                $turnText = 'âœ… Completed / Passed';
+                $turnText = '✅ Completed / Passed';
             }
         ?>
         <div class="token-live-box" data-token-appt-id="<?= (int)$ta['id'] ?>" style="margin-top:0;">
             <div>
-                <strong style="font-size:15px;color:var(--primary-dark);">ðŸ©º Dr. <?= htmlspecialchars($ta['doctor_name']) ?></strong>
+                <strong style="font-size:15px;color:var(--primary-dark);">🩺 Dr. <?= htmlspecialchars($ta['doctor_name']) ?></strong>
                 <span style="font-size:12px;color:var(--text-secondary);margin-left:6px;">(<?= htmlspecialchars($ta['doctor_hospital']) ?>)</span>
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                 <span class="badge" style="background:var(--primary-gradient);color:#fff;font-size:13px;font-weight:800;padding:5px 13px;">
-                    ðŸŽ« Your Token: #<?= $yourTok ?>
+                    🎫 Your Token: #<?= $yourTok ?>
                 </span>
                 <div style="background:#ffffff;border:1px solid #bfe3ed;border-radius:var(--radius-full);padding:4px 13px;font-size:13px;">
                     <span style="color:var(--text-secondary);font-weight:600;">Running Token:</span>
@@ -271,8 +271,8 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
         <h1>Your Health, Our Priority</h1>
         <p>Compassionate care for you and your family. Manage your records, doctor appointments, lab tests, and prescriptions in one place.</p>
         <div class="hero-actions">
-            <a href="appointments.php" class="btn">ðŸ“… Book Appointment</a>
-            <a href="find_doctor.php" class="btn btn-gray">ðŸ©º Find Doctor</a>
+            <a href="appointments.php" class="btn">📅 Book Appointment</a>
+            <a href="find_doctor.php" class="btn btn-gray">🩺 Find Doctor</a>
         </div>
     </div>
     <div class="hero-media">
@@ -291,27 +291,27 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 
     <div class="grid">
         <div class="card-small" style="background:#eff6ff;border:1px solid #bfdbfe;">
-            <a href="patient_prescriptions.php">ðŸ’Š<h3 style="color:#1d4ed8;">Medicine Reminders</h3></a>
+            <a href="patient_prescriptions.php">💊<h3 style="color:#1d4ed8;">Medicine Reminders</h3></a>
         </div>
 
         <div class="card-small">
-            <a href="add_record.php">ðŸ“<h3>Add Record</h3></a>
+            <a href="add_record.php">📁<h3>Add Record</h3></a>
         </div>
 
         <div class="card-small">
-            <a href="map.php">ðŸ—ºï¸<h3>Hospitals & Labs</h3></a>
+            <a href="map.php">🗺️<h3>Hospitals & Labs</h3></a>
         </div>
 
         <div class="card-small">
-            <a href="find_doctor.php">ðŸ©º<h3>Find Doctor</h3></a>
+            <a href="find_doctor.php">🩺<h3>Find Doctor</h3></a>
         </div>
 
         <div class="card-small">
-            <a href="appointments.php">ðŸ“…<h3>Book Appointment</h3></a>
+            <a href="appointments.php">📅<h3>Book Appointment</h3></a>
         </div>
 
         <div class="card-small">
-            <a href="lab_booking.php">ðŸ§ª<h3>Lab Test</h3></a>
+            <a href="lab_booking.php">🧪<h3>Lab Test</h3></a>
         </div>
     </div>
 </div>
@@ -341,7 +341,7 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
 <!-- ACTIVE PRESCRIPTIONS & REMINDERS WIDGET -->
 <div class="card" style="margin-bottom:14px;border-left:4px solid var(--primary);background:linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 class="header-title" style="margin:0;">ðŸ’Š Active Prescriptions & Reminders</h3>
+        <h3 class="header-title" style="margin:0;">💊 Active Prescriptions & Reminders</h3>
         <a href="patient_prescriptions.php" style="font-size:12px;font-weight:700;color:var(--primary);text-decoration:none;">View All &rarr;</a>
     </div>
 
@@ -352,25 +352,25 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
             <?php foreach(array_slice($active_presc_array, 0, 3) as $pr): ?>
                 <div style="background:#f1f5f9;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <div>
-                        <strong>ðŸ’Š <?= htmlspecialchars($pr['medicine_name']) ?></strong> (<?= htmlspecialchars($pr['dosage']) ?>)<br>
+                        <strong>💊 <?= htmlspecialchars($pr['medicine_name']) ?></strong> (<?= htmlspecialchars($pr['dosage']) ?>)<br>
                         <small style="color:var(--text-secondary);">Dr. <?= htmlspecialchars($pr['doctor_name']) ?></small>
                     </div>
                     <div style="display:flex;gap:4px;">
                         <?php if($pr['timing_morning']): ?>
-                            <span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">ðŸŒ… <?= substr($pr['morning_time'],0,5) ?></span>
+                            <span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">🌅 <?= substr($pr['morning_time'],0,5) ?></span>
                         <?php endif; ?>
                         <?php if($pr['timing_afternoon']): ?>
-                            <span style="background:#ffedd5;color:#9a3412;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">â˜€ï¸ <?= substr($pr['afternoon_time'],0,5) ?></span>
+                            <span style="background:#ffedd5;color:#9a3412;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">☀️ <?= substr($pr['afternoon_time'],0,5) ?></span>
                         <?php endif; ?>
                         <?php if($pr['timing_night']): ?>
-                            <span style="background:#ede9fe;color:#5b21b6;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">ðŸŒ™ <?= substr($pr['night_time'],0,5) ?></span>
+                            <span style="background:#ede9fe;color:#5b21b6;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">🌙 <?= substr($pr['night_time'],0,5) ?></span>
                         <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>
         </div>
         <div style="margin-top:12px;text-align:right;">
-            <a href="patient_prescriptions.php" class="btn" style="padding:6px 14px;font-size:12px;display:inline-block;">ðŸ”” Manage Notification Times</a>
+            <a href="patient_prescriptions.php" class="btn" style="padding:6px 14px;font-size:12px;display:inline-block;">🔔 Manage Notification Times</a>
         </div>
     <?php endif; ?>
 </div>
@@ -381,10 +381,10 @@ while ($prow = $prescriptions_list->fetch_assoc()) {
     <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">View and manage your doctor or lab appointments.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
         <a href="my_doctor_appointments.php" class="btn" style="width:auto;flex:1;min-width:190px;">
-            ðŸ©º Doctor Appointments (<?= count($appt_rows) ?>)
+            🩺 Doctor Appointments (<?= count($appt_rows) ?>)
         </a>
         <a href="my_lab_appointments.php" class="btn btn-gray" style="width:auto;flex:1;min-width:190px;">
-            ðŸ§ª Lab Appointments (<?= (int)$lab_appts->num_rows ?>)
+            🧪 Lab Appointments (<?= (int)$lab_appts->num_rows ?>)
         </a>
     </div>
 </div>
@@ -445,7 +445,7 @@ function checkPatientReminders() {
                         }
                     } catch(e) {}
 
-                    new Notification(`ðŸ’Š Medicine Reminder: ${med.medicine_name}`, {
+                    new Notification(`💊 Medicine Reminder: ${med.medicine_name}`, {
                         body: `It's time for your ${slot.name} dose (${med.dosage}) - ${med.intake_relation.replace('_', ' ')}.`,
                         tag: `med_${med.id}_${slot.name}`
                     });
@@ -518,23 +518,23 @@ function refreshRunningTokens() {
                         if (item.running_token === 0) {
                             stEl.textContent = 'Queue not started yet';
                         } else if (item.running_token === item.token_number) {
-                            stEl.textContent = 'ðŸ”” Now Serving Your Token!';
+                            stEl.textContent = '🔔 Now Serving Your Token!';
                             const k = 'chr_tok_now_' + item.id + '_' + item.running_token;
                             if (!localStorage.getItem(k) && window.chrShowNotification) {
                                 localStorage.setItem(k, '1');
-                                window.chrShowNotification('ðŸ”” Now Serving Token #' + item.token_number, 'Please proceed to Dr. ' + item.doctor_name + "'s room.", 'dashboard_patient.php');
+                                window.chrShowNotification('🔔 Now Serving Token #' + item.token_number, 'Please proceed to Dr. ' + item.doctor_name + "'s room.", 'dashboard_patient.php');
                             }
                         } else if (item.token_number - item.running_token === 1) {
-                            stEl.textContent = 'â° ~15 mins away (You are next!)';
+                            stEl.textContent = '⏰ ~15 mins away (You are next!)';
                             const k = 'chr_tok_next_' + item.id + '_' + item.running_token;
                             if (!localStorage.getItem(k) && window.chrShowNotification) {
                                 localStorage.setItem(k, '1');
-                                window.chrShowNotification('â° Your Turn Is ~15 Minutes Away', 'Dr. ' + item.doctor_name + ' is serving Token #' + item.running_token + '. Your Token is #' + item.token_number + '.', 'dashboard_patient.php');
+                                window.chrShowNotification('⏰ Your Turn Is ~15 Minutes Away', 'Dr. ' + item.doctor_name + ' is serving Token #' + item.running_token + '. Your Token is #' + item.token_number + '.', 'dashboard_patient.php');
                             }
                         } else if (item.token_number > item.running_token) {
-                            stEl.textContent = 'â³ ' + (item.token_number - item.running_token) + ' patient(s) ahead';
+                            stEl.textContent = '⏳ ' + (item.token_number - item.running_token) + ' patient(s) ahead';
                         } else {
-                            stEl.textContent = 'âœ… Completed / Passed';
+                            stEl.textContent = '✅ Completed / Passed';
                         }
                     }
                 });

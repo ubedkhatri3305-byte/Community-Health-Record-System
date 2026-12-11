@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['replacement_file'][
     $rep_id_post = (int)($_POST['report_id'] ?? 0);
 
     if (!is_allowed_upload_extension($_FILES['replacement_file']['name'])) {
-        $uploadMsg = "âŒ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
+        $uploadMsg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
     } else {
         $authorized = false;
         if ($rec_id_post > 0) {
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['replacement_file'][
                 exit;
             }
         } else {
-            $uploadMsg = "âŒ Could not read uploaded file. Please try again.";
+            $uploadMsg = "❌ Could not read uploaded file. Please try again.";
         }
     }
 }
@@ -210,7 +210,7 @@ if (!$filePath && empty($fileBlob)) {
     </head>
     <body class="center" style="min-height:100vh;padding:20px;background:#f8fafc;">
         <div class="card" style="max-width:540px;width:100%;text-align:center;padding:32px 28px;box-shadow:0 10px 25px rgba(0,0,0,0.08);border-radius:16px;">
-            <div style="font-size:52px;margin-bottom:12px;">ðŸ“„âš ï¸</div>
+            <div style="font-size:52px;margin-bottom:12px;">📄⚠️</div>
             <h2 style="margin-bottom:8px;color:#1e293b;">File Storage Notice</h2>
             
             <p style="color:#64748b;font-size:14px;line-height:1.6;margin-bottom:18px;">
@@ -225,8 +225,8 @@ if (!$filePath && empty($fileBlob)) {
 
             <?php if ($recordInfo): ?>
                 <div style="background:#f1f5f9;border-radius:10px;padding:16px;text-align:left;font-size:13px;margin-bottom:20px;">
-                    <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:6px;">ðŸ§¾ Record: <?= htmlspecialchars($recordInfo['title']) ?></div>
-                    <div style="color:#475569;margin-bottom:4px;">ðŸ“… Date: <?= htmlspecialchars($recordInfo['record_date'] ?? 'N/A') ?></div>
+                    <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:6px;">🧾 Record: <?= htmlspecialchars($recordInfo['title']) ?></div>
+                    <div style="color:#475569;margin-bottom:4px;">📅 Date: <?= htmlspecialchars($recordInfo['record_date'] ?? 'N/A') ?></div>
                     <?php if(!empty($recordInfo['description'])): ?>
                         <div style="color:#64748b;margin-top:6px;font-style:italic;">"<?= htmlspecialchars($recordInfo['description']) ?>"</div>
                     <?php endif; ?>
@@ -236,32 +236,32 @@ if (!$filePath && empty($fileBlob)) {
                 <form method="post" enctype="multipart/form-data" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left;">
                     <?= chr_csrf_field() ?>
                     <input type="hidden" name="record_id" value="<?= (int)$recordInfo['id'] ?>">
-                    <strong style="display:block;font-size:13px;color:#1e293b;margin-bottom:6px;">ðŸ”„ Restore / Re-upload Attachment:</strong>
+                    <strong style="display:block;font-size:13px;color:#1e293b;margin-bottom:6px;">🔄 Restore / Re-upload Attachment:</strong>
                     <p style="font-size:12px;color:#64748b;margin:0 0 10px 0;">Upload your file (image or PDF) to permanently save and restore it into the database:</p>
                     <input type="file" name="replacement_file" required style="font-size:13px;margin-bottom:10px;width:100%;" accept="image/*,application/pdf">
-                    <button type="submit" class="btn" style="width:100%;padding:8px 16px;font-size:13px;background:#2563eb;">â¬† Upload & Save Document</button>
+                    <button type="submit" class="btn" style="width:100%;padding:8px 16px;font-size:13px;background:#2563eb;">⬆ Upload & Save Document</button>
                 </form>
 
             <?php elseif ($reportInfo): ?>
                 <div style="background:#f1f5f9;border-radius:10px;padding:16px;text-align:left;font-size:13px;margin-bottom:20px;">
-                    <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:6px;">ðŸ§ª Lab Report: <?= htmlspecialchars($reportInfo['test_name'] ?? 'Diagnostic Test') ?></div>
-                    <div style="color:#475569;margin-bottom:4px;">ðŸ‘¤ Patient: <?= htmlspecialchars($reportInfo['patient_name'] ?? 'Patient') ?></div>
-                    <div style="color:#64748b;">ðŸ“… Uploaded: <?= htmlspecialchars($reportInfo['uploaded_at'] ?? 'N/A') ?></div>
+                    <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:6px;">🧪 Lab Report: <?= htmlspecialchars($reportInfo['test_name'] ?? 'Diagnostic Test') ?></div>
+                    <div style="color:#475569;margin-bottom:4px;">👤 Patient: <?= htmlspecialchars($reportInfo['patient_name'] ?? 'Patient') ?></div>
+                    <div style="color:#64748b;">📅 Uploaded: <?= htmlspecialchars($reportInfo['uploaded_at'] ?? 'N/A') ?></div>
                 </div>
 
                 <?php if ($role === 'laboratory' || $role === 'admin'): ?>
                 <form method="post" enctype="multipart/form-data" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left;">
                     <?= chr_csrf_field() ?>
                     <input type="hidden" name="report_id" value="<?= (int)$reportInfo['id'] ?>">
-                    <strong style="display:block;font-size:13px;color:#1e293b;margin-bottom:6px;">ðŸ”„ Re-upload Lab Report Document:</strong>
+                    <strong style="display:block;font-size:13px;color:#1e293b;margin-bottom:6px;">🔄 Re-upload Lab Report Document:</strong>
                     <input type="file" name="replacement_file" required style="font-size:13px;margin-bottom:10px;width:100%;" accept="image/*,application/pdf">
-                    <button type="submit" class="btn" style="width:100%;padding:8px 16px;font-size:13px;background:#7c3aed;">â¬† Restore Report</button>
+                    <button type="submit" class="btn" style="width:100%;padding:8px 16px;font-size:13px;background:#7c3aed;">⬆ Restore Report</button>
                 </form>
                 <?php endif; ?>
             <?php endif; ?>
 
             <div style="display:flex;gap:10px;justify-content:center;">
-                <button onclick="history.back()" class="btn" style="background:#475569;padding:8px 18px;">â¬… Go Back</button>
+                <button onclick="history.back()" class="btn" style="background:#475569;padding:8px 18px;">⬅ Go Back</button>
                 <a href="<?= $backUrl ?>" class="btn" style="background:#2563eb;padding:8px 18px;text-decoration:none;">Dashboard</a>
             </div>
         </div>

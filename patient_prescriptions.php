@@ -122,9 +122,9 @@ while ($row = $res->fetch_assoc()) {
 
     <!-- TOPBAR -->
     <div class="topbar">
-        <div class="brand">ðŸ’Š My Prescriptions & Medicine Reminders</div>
+        <div class="brand">💊 My Prescriptions & Medicine Reminders</div>
         <div>
-            <a href="dashboard_patient.php">â¬… Dashboard</a>
+            <a href="dashboard_patient.php">⬅ Dashboard</a>
             <a href="notification.php">Notifications</a>
             <a href="logout.php">Logout</a>
         </div>
@@ -134,7 +134,7 @@ while ($row = $res->fetch_assoc()) {
     <div class="reminder-banner">
         <div style="flex:1;min-width:280px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                <span style="font-size:24px;">ðŸ””</span>
+                <span style="font-size:24px;">🔔</span>
                 <h3 style="margin:0;color:#1e3a8a;">Daily Medicine Reminders</h3>
                 <span id="perm-badge" class="badge" style="background:#e2e8f0;color:#475569;">Checking...</span>
             </div>
@@ -144,10 +144,10 @@ while ($row = $res->fetch_assoc()) {
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <button id="btn-enable-notif" class="btn" style="background:#2563eb;padding:10px 18px;font-size:14px;" onclick="enableNotifications()">
-                ðŸ”” Allow Notifications
+                🔔 Allow Notifications
             </button>
             <button class="btn" style="background:#059669;padding:10px 16px;font-size:14px;" onclick="testReminder()">
-                ðŸ”Š Test Reminder
+                🔊 Test Reminder
             </button>
         </div>
     </div>
@@ -161,22 +161,22 @@ while ($row = $res->fetch_assoc()) {
 
         <?php if(empty($active_prescriptions)): ?>
             <div class="card" style="text-align:center;padding:48px 24px;">
-                <div style="font-size:48px;margin-bottom:12px;">ðŸŒ¿</div>
+                <div style="font-size:48px;margin-bottom:12px;">🌿</div>
                 <h3>No active prescriptions right now</h3>
                 <p style="color:var(--text-muted);font-size:14px;max-width:480px;margin:auto;">
                     When your doctor adds a medicine prescription, it will appear here with automated Morning, Afternoon, and Night reminders.
                 </p>
-                <a href="find_doctor.php" class="btn" style="margin-top:16px;display:inline-block;">ðŸ” Consult a Doctor</a>
+                <a href="find_doctor.php" class="btn" style="margin-top:16px;display:inline-block;">🔍 Consult a Doctor</a>
             </div>
         <?php else: ?>
             <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:18px;">
                 <?php foreach($active_prescriptions as $p): 
                     $relationLabel = [
-                        'after_meal'  => 'ðŸ½ï¸ Take After Meal',
-                        'before_meal' => 'ðŸ¥— Take Before Meal',
-                        'with_meal'   => 'ðŸ¥ª Take With Meal',
-                        'anytime'     => 'â° Take Anytime'
-                    ][$p['intake_relation']] ?? 'ðŸ½ï¸ After Meal';
+                        'after_meal'  => '🍽️ Take After Meal',
+                        'before_meal' => '🥗 Take Before Meal',
+                        'with_meal'   => '🥪 Take With Meal',
+                        'anytime'     => '⏰ Take Anytime'
+                    ][$p['intake_relation']] ?? '🍽️ After Meal';
 
                     $daysLeft = (int)ceil((strtotime($p['end_date']) - strtotime($today)) / 86400) + 1;
                     if ($daysLeft < 1) $daysLeft = 1;
@@ -185,7 +185,7 @@ while ($row = $res->fetch_assoc()) {
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
                             <div>
                                 <h3 style="margin:0 0 4px 0;font-size:18px;color:var(--text-main);">
-                                    ðŸ’Š <?= htmlspecialchars($p['medicine_name']) ?>
+                                    💊 <?= htmlspecialchars($p['medicine_name']) ?>
                                 </h3>
                                 <span style="font-size:14px;font-weight:700;color:var(--primary);">
                                     <?= htmlspecialchars($p['dosage']) ?>
@@ -217,22 +217,22 @@ while ($row = $res->fetch_assoc()) {
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                                 <?php if($p['timing_morning']): ?>
                                     <span class="dose-pill dose-morning">
-                                        ðŸŒ… Morning &bull; <?= date('h:i A', strtotime($p['morning_time'])) ?>
+                                        🌅 Morning &bull; <?= date('h:i A', strtotime($p['morning_time'])) ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if($p['timing_afternoon']): ?>
                                     <span class="dose-pill dose-afternoon">
-                                        â˜€ï¸ Afternoon &bull; <?= date('h:i A', strtotime($p['afternoon_time'])) ?>
+                                        ☀️ Afternoon &bull; <?= date('h:i A', strtotime($p['afternoon_time'])) ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if($p['timing_night']): ?>
                                     <span class="dose-pill dose-night">
-                                        ðŸŒ™ Night &bull; <?= date('h:i A', strtotime($p['night_time'])) ?>
+                                        🌙 Night &bull; <?= date('h:i A', strtotime($p['night_time'])) ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if(!empty($p['every_hours'])): ?>
                                     <span class="dose-pill" style="background:#e0f2fe;color:#0284c7;">
-                                        â° Every <?= $p['every_hours'] ?>h
+                                        ⏰ Every <?= $p['every_hours'] ?>h
                                     </span>
                                 <?php endif; ?>
                             </div>
@@ -245,7 +245,7 @@ while ($row = $res->fetch_assoc()) {
                         <?php endif; ?>
 
                         <div style="border-top:1px solid #f1f5f9;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
-                            <span>ðŸ“… Course: <?= $p['duration_days'] ?> Days</span>
+                            <span>📅 Course: <?= $p['duration_days'] ?> Days</span>
                             <span>Valid till <?= date('d M Y', strtotime($p['end_date'])) ?></span>
                         </div>
                     </div>
@@ -279,17 +279,17 @@ while ($row = $res->fetch_assoc()) {
 <!-- REAL-TIME REMINDER MODAL -->
 <div class="reminder-modal" id="reminderModal">
     <div class="reminder-modal-box">
-        <div style="font-size:52px;margin-bottom:8px;animation:pulse 1s infinite;">ðŸ’Š</div>
+        <div style="font-size:52px;margin-bottom:8px;animation:pulse 1s infinite;">💊</div>
         <h2 style="margin:0 0 6px 0;color:#1e3a8a;" id="modalMedTitle">Medicine Reminder!</h2>
         <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;" id="modalMedDesc">
             It is time to take your scheduled dose.
         </p>
         <div style="background:#eff6ff;padding:12px;border-radius:10px;margin-bottom:20px;font-size:13px;color:#1e40af;" id="modalMedSlots">
-            ðŸŒ… Morning Dose &bull; After Meal
+            🌅 Morning Dose &bull; After Meal
         </div>
         <div style="display:flex;gap:10px;justify-content:center;">
             <button class="btn" style="background:#10b981;padding:10px 24px;font-size:14px;" onclick="acknowledgeReminder()">
-                âœ” Mark as Taken
+                ✔ Mark as Taken
             </button>
             <button class="btn" style="background:#64748b;padding:10px 20px;font-size:14px;" onclick="closeModal()">
                 Close
@@ -354,22 +354,22 @@ function updatePermissionStatus() {
     }
 
     if (Notification.permission === 'granted') {
-        badge.textContent = 'âœ… Reminders Active';
+        badge.textContent = '✅ Reminders Active';
         badge.style.background = '#dcfce7';
         badge.style.color = '#15803d';
-        btn.textContent = 'âœ… Notifications Enabled';
+        btn.textContent = '✅ Notifications Enabled';
         btn.style.background = '#10b981';
         btn.disabled = true;
     } else if (Notification.permission === 'denied') {
-        badge.textContent = 'âŒ Blocked in Browser';
+        badge.textContent = '❌ Blocked in Browser';
         badge.style.background = '#fee2e2';
         badge.style.color = '#991b1b';
-        btn.textContent = 'âš ï¸ Blocked (Enable in Settings)';
+        btn.textContent = '⚠️ Blocked (Enable in Settings)';
     } else {
-        badge.textContent = 'âš ï¸ Not allowed yet';
+        badge.textContent = '⚠️ Not allowed yet';
         badge.style.background = '#fef3c7';
         badge.style.color = '#92400e';
-        btn.textContent = 'ðŸ”” Allow Notifications';
+        btn.textContent = '🔔 Allow Notifications';
     }
 }
 
@@ -395,7 +395,7 @@ function testReminder() {
     playMedicineChime();
 
     if ('Notification' in window && Notification.permission === 'granted') {
-        const notif = new Notification('ðŸ’Š CHR Medicine Reminder (Test)', {
+        const notif = new Notification('💊 CHR Medicine Reminder (Test)', {
             body: 'Reminders are successfully configured! You will be alerted for your Morning, Afternoon, and Night doses.',
             icon: '/assets/icons/pill.png'
         });
@@ -403,12 +403,12 @@ function testReminder() {
     }
 
     // Also display in-page modal
-    showModal('Sample: Paracetamol 500mg', 'Test Medicine Reminder', 'ðŸŒ… Morning Dose &bull; After Meal');
+    showModal('Sample: Paracetamol 500mg', 'Test Medicine Reminder', '🌅 Morning Dose &bull; After Meal');
 }
 
 // Show In-Page Alert Modal
 function showModal(medName, title, slotInfo) {
-    document.getElementById('modalMedTitle').textContent = 'ðŸ’Š ' + medName;
+    document.getElementById('modalMedTitle').textContent = '💊 ' + medName;
     document.getElementById('modalMedDesc').textContent = title || 'It is time to take your scheduled dose.';
     document.getElementById('modalMedSlots').innerHTML = slotInfo || '';
     document.getElementById('reminderModal').classList.add('active');
@@ -421,7 +421,7 @@ function closeModal() {
 function acknowledgeReminder() {
     closeModal();
     // Flash visual confirmation
-    alert('âœ… Dose marked as taken. Stay healthy!');
+    alert('✅ Dose marked as taken. Stay healthy!');
 }
 
 // Live Interval: Checks every 30 seconds for scheduled times
@@ -461,7 +461,7 @@ function checkMedicineReminders() {
 
                     // Send browser push notification if permitted
                     if ('Notification' in window && Notification.permission === 'granted') {
-                        const notif = new Notification(`ðŸ’Š Medicine Reminder: ${p.medicine_name}`, {
+                        const notif = new Notification(`💊 Medicine Reminder: ${p.medicine_name}`, {
                             body: `It's time to take your ${slot.name} dose (${p.dosage}) - ${p.intake_relation.replace('_', ' ')}.`,
                             tag: `med_${p.id}_${slot.name}`
                         });

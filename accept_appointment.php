@@ -106,7 +106,7 @@ while($l = $lres->fetch_assoc()){
 
 <!-- ================= MARK LEAVE ================= -->
 <div class="card">
-<h3>ðŸ©º Mark Leave</h3>
+<h3>🩺 Mark Leave</h3>
 
 <form method="post" action="doctor_leave.php" style="display:flex;gap:10px;flex-wrap:wrap">
 
@@ -156,18 +156,18 @@ Status: <?=$a['status']?>
 <!-- ACCEPT / REJECT (YOUR FILE) -->
 <a class="btn"
    href="accept_appointment.php?id=<?=$a['id']?>&s=accepted">
-âœ” Accept
+✔ Accept
 </a>
 
 <a class="btn"
    style="background:red"
    href="accept_appointment.php?id=<?=$a['id']?>&s=rejected">
-âœ– Reject
+✖ Reject
 </a>
 
 <!-- RESCHEDULE -->
 <a class="btn" onclick="openModal(<?=$a['id']?>)">
-ðŸ”„ Reschedule
+🔄 Reschedule
 </a>
 
 <?php endif; ?>
@@ -242,7 +242,7 @@ echo "{
 /* LEAVES */
 <?php foreach($leaves as $ld): ?>
 {
-  title: "ðŸš« Leave",
+  title: "🚫 Leave",
   start: "<?=$ld?>",
   classNames: ['fc-event-leave']
 },

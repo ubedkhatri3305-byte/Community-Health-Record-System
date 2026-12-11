@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $date = !empty($_POST['appointment_date']) ? $_POST['appointment_date'] : date('Y-m-d');
 
     if (!$lab_id || !$test) {
-        $msg = "âŒ Please select lab and fill all fields!";
+        $msg = "❌ Please select lab and fill all fields!";
     } else {
         try {
             $stmt = $mysqli->prepare("
@@ -81,18 +81,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($stmt->execute()) {
                 $ptRow = current_user($mysqli);
                 $ptName = $ptRow['name'] ?? 'Patient';
-                $labMsg = "ðŸ§ª New lab test booking ($test) from $ptName for $date.";
+                $labMsg = "🧪 New lab test booking ($test) from $ptName for $date.";
                 $labNotif = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
                 if ($labNotif) {
                     $labNotif->bind_param("is", $lab_id, $labMsg);
                     $labNotif->execute();
                 }
-                $msg = "âœ… Lab appointment booked successfully!";
+                $msg = "✅ Lab appointment booked successfully!";
             } else {
-                $msg = "âŒ Error booking appointment!";
+                $msg = "❌ Error booking appointment!";
             }
         } catch (Throwable $e) {
-            $msg = "âŒ Booking error: " . $e->getMessage();
+            $msg = "❌ Booking error: " . $e->getMessage();
         }
     }
 }
@@ -147,15 +147,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <?php endif; ?>
 
-<!-- ðŸ“ LOCATION BUTTON -->
+<!-- 📍 LOCATION BUTTON -->
 <button type="button" class="btn loc-btn" onclick="getLocation()">
-ðŸ“ Use My Location
+📍 Use My Location
 </button>
 
 <form method="post">
 <?= chr_csrf_field() ?>
 
-<!-- ðŸ” SEARCH BOX -->
+<!-- 🔍 SEARCH BOX -->
 <div style="position:relative;">
 <input type="text" id="lab_search" class="input"
 placeholder="Search Laboratory or City"
@@ -174,7 +174,7 @@ onclick="showAllLabs()">
 </form>
 
 <hr>
-<a class="link" href="dashboard_patient.php">â¬… Back to Dashboard</a>
+<a class="link" href="dashboard_patient.php">⬅ Back to Dashboard</a>
 
 </div>
 </div>
@@ -185,12 +185,12 @@ let labs = <?= json_encode($labs) ?>;
 let input = document.getElementById("lab_search");
 let dropdown = document.getElementById("dropdown");
 
-/* ðŸ”¥ SHOW ALL LABS WHEN CLICK */
+/* 🔥 SHOW ALL LABS WHEN CLICK */
 function showAllLabs(){
     renderLabs(labs);
 }
 
-/* ðŸ” SEARCH FILTER */
+/* 🔍 SEARCH FILTER */
 input.addEventListener("keyup", function(){
 
     let val = this.value.toLowerCase();
@@ -203,7 +203,7 @@ input.addEventListener("keyup", function(){
     renderLabs(filtered);
 });
 
-/* ðŸ”„ RENDER DROPDOWN */
+/* 🔄 RENDER DROPDOWN */
 function renderLabs(list){
 
     dropdown.innerHTML = "";
@@ -222,8 +222,8 @@ function renderLabs(list){
 
         div.innerHTML = `
             <b>${lab.name}</b><br>
-            <small>ðŸ“ ${lab.city ?? 'N/A'}</small>
-            ${lab.distance ? `<br><small>ðŸ“ ${lab.distance} km</small>` : ''}
+            <small>📍 ${lab.city ?? 'N/A'}</small>
+            ${lab.distance ? `<br><small>📏 ${lab.distance} km</small>` : ''}
         `;
 
         div.onclick = function(){
@@ -243,7 +243,7 @@ document.addEventListener("click", function(e){
     }
 });
 
-/* ðŸ“ LOCATION */
+/* 📍 LOCATION */
 function getLocation(){
 
     if (!navigator.geolocation) {
@@ -264,7 +264,7 @@ function getLocation(){
             window.location.href = url.toString();
         },
         function(){
-            alert("âŒ Location permission denied");
+            alert("❌ Location permission denied");
         }
     );
 }

@@ -28,7 +28,7 @@ $n = $stmt->get_result();
   <div class="topbar">
     <div class="brand">Notifications</div>
     <div>
-      <a href="<?= $dashboard ?>">â¬… Back to Dashboard</a>
+      <a href="<?= $dashboard ?>">⬅ Back to Dashboard</a>
       <a href="logout.php">Logout</a>
     </div>
   </div>

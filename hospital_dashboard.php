@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/_config.php';
 
-/* ðŸ”’ SECURITY */
+/* 🔒 SECURITY */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'hospital') {
     header("Location: index.php");
     exit;
@@ -9,10 +9,10 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'hospital') {
 
 $hospital_id = $_SESSION['user_id'];
 
-/* ðŸ” SEARCH */
+/* 🔍 SEARCH */
 $search = $_GET['search'] ?? '';
 
-/* ðŸ”¥ DELETE DOCTOR */
+/* 🔥 DELETE DOCTOR */
 if (isset($_GET['delete'])) {
     $doctor_id = (int)$_GET['delete'];
 
@@ -39,7 +39,7 @@ if (isset($_GET['delete'])) {
     exit;
 }
 
-/* ðŸ”¥ FETCH DOCTORS WITH PROFILE */
+/* 🔥 FETCH DOCTORS WITH PROFILE */
 $sql = "
 SELECT u.*, dp.specialization, dp.qualification
 FROM users u
@@ -91,14 +91,14 @@ $result = $stmt->get_result();
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleHospitalSidebar(false)"></div>
 <aside class="patient-sidebar" id="hospitalSidebar" aria-label="Hospital Menu">
     <div class="sidebar-header">
-        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">ðŸ¥ Hospital Management</div>
-        <button type="button" class="sidebar-close-btn" onclick="toggleHospitalSidebar(false)" aria-label="Close Menu">âœ•</button>
+        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">🏥 Hospital Management</div>
+        <button type="button" class="sidebar-close-btn" onclick="toggleHospitalSidebar(false)" aria-label="Close Menu">✕</button>
     </div>
     <nav class="sidebar-nav">
-        <a href="register_doctor.php">âž• Add Doctor</a>
-        <a href="hospital_map.php?id=<?= $hospital_id ?>">ðŸ—ºï¸ Map View</a>
-        <a href="edit_hospital_profile.php">âœï¸ Edit Profile</a>
-        <a href="logout.php" class="sidebar-logout">ðŸšª Logout</a>
+        <a href="register_doctor.php">➕ Add Doctor</a>
+        <a href="hospital_map.php?id=<?= $hospital_id ?>">🗺️ Map View</a>
+        <a href="edit_hospital_profile.php">✏️ Edit Profile</a>
+        <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
     </nav>
 </aside>
 
@@ -106,7 +106,7 @@ $result = $stmt->get_result();
 
 <div class="topbar">
     <div style="display:flex;align-items:center;gap:12px;">
-        <button type="button" class="sidebar-toggle-btn" onclick="toggleHospitalSidebar(true)">â˜° Menu</button>
+        <button type="button" class="sidebar-toggle-btn" onclick="toggleHospitalSidebar(true)">☰ Menu</button>
         <div class="brand">Hospital Management</div>
     </div>
     <div>
@@ -122,7 +122,7 @@ $result = $stmt->get_result();
         <p>Manage affiliated doctors, coordinate clinical departments, and keep your hospital profile updated.</p>
         <div class="hero-actions">
             <a href="register_doctor.php" class="btn">+ Add Doctor</a>
-            <a href="hospital_map.php?id=<?= $hospital_id ?>" class="btn btn-gray">ðŸ—ºï¸ Map View</a>
+            <a href="hospital_map.php?id=<?= $hospital_id ?>" class="btn btn-gray">🗺️ Map View</a>
         </div>
     </div>
     <div class="hero-media">
@@ -130,7 +130,7 @@ $result = $stmt->get_result();
     </div>
 </div>
 
-<!-- ðŸ” SEARCH -->
+<!-- 🔍 SEARCH -->
 <form method="get" style="display:flex;gap:10px;margin-bottom:18px;max-width:440px;">
     <input type="text" name="search" placeholder="Search doctor name..."
            value="<?= htmlspecialchars($search) ?>" class="input" style="margin-bottom:0;">
@@ -162,7 +162,7 @@ $result = $stmt->get_result();
         <td><?= htmlspecialchars($row['email']) ?></td>
         <td><?= !empty($row['phone']) ? htmlspecialchars($row['phone']) : 'N/A' ?></td>
 
-        <!-- âœ… FROM doctor_profiles -->
+        <!-- ✅ FROM doctor_profiles -->
         <td><?= !empty($row['specialization']) ? htmlspecialchars($row['specialization']) : 'N/A' ?></td>
 
         <td><?= !empty($row['qualification']) ? htmlspecialchars($row['qualification']) : 'N/A' ?></td>

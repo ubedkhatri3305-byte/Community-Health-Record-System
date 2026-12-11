@@ -27,11 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phoneRes = validate_country_phone($country_code, $raw_phone);
 
     if ($name === "" || $email === "" || $pass === "" || $raw_phone === "") {
-        $err = "âŒ Please fill all required fields";
+        $err = "❌ Please fill all required fields";
     } elseif ($pwdErr !== null) {
-        $err = "âŒ " . $pwdErr;
+        $err = "❌ " . $pwdErr;
     } elseif (!$phoneRes['ok']) {
-        $err = "âŒ " . $phoneRes['error'];
+        $err = "❌ " . $phoneRes['error'];
     } else {
         $phone = $phoneRes['formatted'];
 
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $chk->store_result();
 
         if ($chk->num_rows > 0) {
-            $err = "âŒ This email is already registered! Please login or use a different email.";
+            $err = "❌ This email is already registered! Please login or use a different email.";
         } else {
             // Hash password
             $password = password_hash($pass, PASSWORD_DEFAULT);
@@ -70,16 +70,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 try {
                     if ($stmt->execute()) {
-                        header("Location: index.php?msg=" . urlencode("âœ… Account created successfully! Please login."));
+                        header("Location: index.php?msg=" . urlencode("✅ Account created successfully! Please login."));
                         exit;
                     } else {
-                        $err = "âŒ Registration failed. Please try again.";
+                        $err = "❌ Registration failed. Please try again.";
                     }
                 } catch (Throwable $e) {
                     if ($e->getCode() == 1062 || str_contains($e->getMessage(), 'Duplicate entry')) {
-                        $err = "âŒ This email is already registered! Please login or use a different email.";
+                        $err = "❌ This email is already registered! Please login or use a different email.";
                     } else {
-                        $err = "âŒ Registration error: " . $e->getMessage();
+                        $err = "❌ Registration error: " . $e->getMessage();
                     }
                 }
             }

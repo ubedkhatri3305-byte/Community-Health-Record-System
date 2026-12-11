@@ -44,7 +44,7 @@ if ($running_token > 0) {
     $resNext = $qNext->get_result();
 
     while ($row = $resNext->fetch_assoc()) {
-        $msg = "â° Your turn is approaching (~15 minutes)! Dr. $doctor_name is currently serving Token #$running_token. Your Token is #{$row['token_number']}.";
+        $msg = "⏰ Your turn is approaching (~15 minutes)! Dr. $doctor_name is currently serving Token #$running_token. Your Token is #{$row['token_number']}.";
         $ins = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
         $ins->bind_param("is", $row['patient_id'], $msg);
         $ins->execute();
@@ -70,7 +70,7 @@ if ($running_token > 0) {
     $resNow = $qNow->get_result();
 
     while ($row = $resNow->fetch_assoc()) {
-        $msg = "ðŸ”” Now Serving Your Token #$running_token! Please proceed to Dr. $doctor_name's consultation room.";
+        $msg = "🔔 Now Serving Your Token #$running_token! Please proceed to Dr. $doctor_name's consultation room.";
         $ins = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
         $ins->bind_param("is", $row['patient_id'], $msg);
         $ins->execute();
@@ -96,7 +96,7 @@ if ($running_token > 0) {
 
     while ($row = $resWait->fetch_assoc()) {
         $ahead = (int)$row['token_number'] - $running_token;
-        $msg = "ðŸŽ« Live Queue Update: Dr. $doctor_name is now serving Token #$running_token. Your Token is #{$row['token_number']} ($ahead patient(s) ahead).";
+        $msg = "🎫 Live Queue Update: Dr. $doctor_name is now serving Token #$running_token. Your Token is #{$row['token_number']} ($ahead patient(s) ahead).";
         $ins = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
         $ins->bind_param("is", $row['patient_id'], $msg);
         $ins->execute();

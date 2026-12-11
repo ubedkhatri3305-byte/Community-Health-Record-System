@@ -109,16 +109,16 @@ $q = $stmt->get_result();
 
 <div class="container">
 
-<!-- ðŸ” HEADER -->
+<!-- 🔝 HEADER -->
 <div class="topbar">
-  <div class="brand">ðŸ” Search a Nearby Doctor</div>
+  <div class="brand">🔍 Search a Nearby Doctor</div>
   <div>
-    <a href="dashboard_patient.php">â¬… Back to Dashboard</a>
+    <a href="dashboard_patient.php">⬅ Back to Dashboard</a>
     <a href="logout.php">Logout</a>
   </div>
 </div>
 
-<!-- ðŸ” SEARCH FORM -->
+<!-- 🔍 SEARCH FORM -->
 <form method="get" class="card" style="margin-bottom:15px;">
 
 <input class="input" name="disease"
@@ -144,12 +144,12 @@ value="<?= htmlspecialchars($l) ?>">
 
 <?= htmlspecialchars($r['specialization'] ?? 'Doctor') ?><br>
 
-ðŸ¥ <?= htmlspecialchars($r['hospital_name'] ?? 'General Practice') ?><br>
+🏥 <?= htmlspecialchars($r['hospital_name'] ?? 'General Practice') ?><br>
 
-ðŸ“ <?= htmlspecialchars($r['city'] ?? 'Available') ?><br>
+📍 <?= htmlspecialchars($r['city'] ?? 'Available') ?><br>
 
 <?php if(isset($r['distance'])): ?>
-ðŸ“ <?= htmlspecialchars((string)$r['distance']) ?> km<br>
+📏 <?= htmlspecialchars((string)$r['distance']) ?> km<br>
 <?php endif; ?>
 
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -161,7 +161,7 @@ Book Appointment
 <?php if(!empty($r['hospital_id'])): ?>
 <a class="btn" style="flex:1;min-width:140px;background:#10b981;"
 href="hospital_map.php?id=<?= (int)$r['hospital_id'] ?>">
-ðŸ“ View Location
+📍 View Location
 </a>
 <?php endif; ?>
 </div>
@@ -172,13 +172,13 @@ href="hospital_map.php?id=<?= (int)$r['hospital_id'] ?>">
 
 <?php else: ?>
 
-<div class="card">âŒ No doctors found</div>
+<div class="card">❌ No doctors found</div>
 
 <?php endif; ?>
 
 </div>
 
-<!-- ðŸ“ LOCATION PERMISSION -->
+<!-- 📍 LOCATION PERMISSION -->
 <script>
 if (navigator.geolocation && !window.location.search.includes("lat")) {
 

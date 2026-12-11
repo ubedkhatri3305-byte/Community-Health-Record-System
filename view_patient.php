@@ -69,7 +69,7 @@ $prescriptions = $p->get_result();
 <div class="topbar">
   <div class="brand">Patient Profile</div>
   <div>
-    <a href="dashboard_doctor.php">â¬… Back to Dashboard</a>
+    <a href="dashboard_doctor.php">⬅ Back to Dashboard</a>
   </div>
 </div>
 
@@ -77,21 +77,21 @@ $prescriptions = $p->get_result();
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
     <div>
       <h2 style="margin-bottom:4px;"><?= htmlspecialchars($patient['name'] ?? '') ?></h2>
-      <p style="margin:2px 0;color:var(--text-secondary);">ðŸ“§ <?= htmlspecialchars($patient['email'] ?? '') ?></p>
+      <p style="margin:2px 0;color:var(--text-secondary);">📧 <?= htmlspecialchars($patient['email'] ?? '') ?></p>
       <?php if(!empty($patient['phone'])): ?>
-        <p style="margin:2px 0;color:var(--text-secondary);">ðŸ“ž <?= htmlspecialchars($patient['phone']) ?></p>
+        <p style="margin:2px 0;color:var(--text-secondary);">📞 <?= htmlspecialchars($patient['phone']) ?></p>
       <?php endif; ?>
     </div>
     <div>
       <a href="add_prescription.php?patient_id=<?= (int)$patient['id'] ?>" class="btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); color:#fff; text-decoration:none; padding:10px 18px; font-weight:700; border-radius:8px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(2,132,199,0.3);">
-        ðŸ’Š + Prescribe Medicine
+        💊 + Prescribe Medicine
       </a>
     </div>
   </div>
 </div>
 
 <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
-  <span>ðŸ’Š Prescriptions & Medication Reminders</span>
+  <span>💊 Prescriptions & Medication Reminders</span>
   <a href="add_prescription.php?patient_id=<?= (int)$patient['id'] ?>" style="font-size:13px; font-weight:600; color:var(--primary); text-decoration:none;">+ New Prescription</a>
 </div>
 
@@ -117,28 +117,28 @@ $prescriptions = $p->get_result();
         <!-- SCHEDULE BADGES -->
         <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
           <?php if(!empty($rx['timing_morning'])): ?>
-            <span style="background:#fffbeb; color:#b45309; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">ðŸŒ… <?= date('h:i A', strtotime($rx['morning_time'])) ?></span>
+            <span style="background:#fffbeb; color:#b45309; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">🌅 <?= date('h:i A', strtotime($rx['morning_time'])) ?></span>
           <?php endif; ?>
           <?php if(!empty($rx['timing_afternoon'])): ?>
-            <span style="background:#eff6ff; color:#1d4ed8; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">â˜€ï¸ <?= date('h:i A', strtotime($rx['afternoon_time'])) ?></span>
+            <span style="background:#eff6ff; color:#1d4ed8; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">☀️ <?= date('h:i A', strtotime($rx['afternoon_time'])) ?></span>
           <?php endif; ?>
           <?php if(!empty($rx['timing_night'])): ?>
-            <span style="background:#faf5ff; color:#6b21a8; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">ðŸŒ™ <?= date('h:i A', strtotime($rx['night_time'])) ?></span>
+            <span style="background:#faf5ff; color:#6b21a8; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">🌙 <?= date('h:i A', strtotime($rx['night_time'])) ?></span>
           <?php endif; ?>
           <?php if(!empty($rx['every_hours'])): ?>
-            <span style="background:#f0fdf4; color:#15803d; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">â±ï¸ Every <?= (int)$rx['every_hours'] ?>h</span>
+            <span style="background:#f0fdf4; color:#15803d; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:600;">⏱️ Every <?= (int)$rx['every_hours'] ?>h</span>
           <?php endif; ?>
         </div>
 
         <?php if(!empty($rx['instructions'])): ?>
           <p style="margin:0 0 8px 0; font-size:12px; color:var(--text-secondary); background:#f8fafc; padding:6px 8px; border-radius:6px;">
-            â„¹ï¸ <?= htmlspecialchars($rx['instructions']) ?>
+            ℹ️ <?= htmlspecialchars($rx['instructions']) ?>
           </p>
         <?php endif; ?>
       </div>
 
       <div style="border-top:1px dashed #e2e8f0; padding-top:6px; margin-top:6px; font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between;">
-        <span>ðŸ“… <?= $rx['duration_days'] ? (int)$rx['duration_days'] . ' days' : 'Ongoing' ?></span>
+        <span>📅 <?= $rx['duration_days'] ? (int)$rx['duration_days'] . ' days' : 'Ongoing' ?></span>
         <span>Dr. <?= htmlspecialchars($rx['doc_name'] ?? 'Doctor') ?></span>
       </div>
     </div>
@@ -146,7 +146,7 @@ $prescriptions = $p->get_result();
   </div>
 <?php endif; ?>
 
-<div class="section-title">ðŸ§¾ Medical Records</div>
+<div class="section-title">🧾 Medical Records</div>
 
 <?php if($records->num_rows === 0): ?>
   <div class="card"><p style="color:var(--text-muted);margin:0;">No medical records found.</p></div>
@@ -159,15 +159,15 @@ $prescriptions = $p->get_result();
 
     <?php if(!empty($row['file_path'])): ?>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-        <a href="view_report.php?record_id=<?= (int)$row['id'] ?>" target="_blank" class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;">ðŸ‘ï¸ View File</a>
-        <a href="download_report.php?record_id=<?= (int)$row['id'] ?>" class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#059669;color:#fff;text-decoration:none;border-radius:6px;">ðŸ“¥ Download</a>
+        <a href="view_report.php?record_id=<?= (int)$row['id'] ?>" target="_blank" class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;">👁️ View File</a>
+        <a href="download_report.php?record_id=<?= (int)$row['id'] ?>" class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#059669;color:#fff;text-decoration:none;border-radius:6px;">📥 Download</a>
       </div>
     <?php endif; ?>
   </div>
   <?php endwhile; ?>
 <?php endif; ?>
 
-<div class="section-title">ðŸ§ª Lab Reports</div>
+<div class="section-title">🧪 Lab Reports</div>
 
 <?php if($labs->num_rows === 0): ?>
   <div class="card"><p style="color:var(--text-muted);margin:0;">No lab reports found.</p></div>
@@ -178,8 +178,8 @@ $prescriptions = $p->get_result();
 
     <?php if(!empty($row['report_file'])): ?>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-        <a href="view_report.php?id=<?= (int)$row['id'] ?>" target="_blank" class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#2563eb;color:#fff;width:auto;border-radius:6px;text-decoration:none;">ðŸ‘ï¸ View Report</a>
-        <a href="download_report.php?id=<?= (int)$row['id'] ?>" download class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#059669;color:#fff;width:auto;border-radius:6px;text-decoration:none;">ðŸ“¥ Download Report</a>
+        <a href="view_report.php?id=<?= (int)$row['id'] ?>" target="_blank" class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#2563eb;color:#fff;width:auto;border-radius:6px;text-decoration:none;">👁️ View Report</a>
+        <a href="download_report.php?id=<?= (int)$row['id'] ?>" download class="btn" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;font-size:13px;background:#059669;color:#fff;width:auto;border-radius:6px;text-decoration:none;">📥 Download Report</a>
       </div>
     <?php endif; ?>
   </div>

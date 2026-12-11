@@ -35,11 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phoneRes = validate_country_phone($country_code, $raw_phone);
 
     if (!$type || !$name || !$country || !$state || !$city || !$raw_phone || !$email || !$password) {
-        $msg = "Ã¢ÂÅ’ Please fill all fields!";
+        $msg = "Please fill all fields!";
     } elseif ($pwdErr !== null) {
-        $msg = "Ã¢ÂÅ’ " . $pwdErr;
+        $msg = $pwdErr;
     } elseif (!$phoneRes['ok']) {
-        $msg = "Ã¢ÂÅ’ " . $phoneRes['error'];
+        $msg = $phoneRes['error'];
     } else {
         $phone = $phoneRes['formatted'];
 
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->store_result();
 
         if ($stmt->num_rows > 0) {
-            $msg = "Ã¢ÂÅ’ This email address is already registered!";
+            $msg = "This email address is already registered!";
         } else {
 
             $address = "$city, $state, $country";
@@ -67,15 +67,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             try {
                 if ($stmt->execute()) {
-                    $msg = "Ã¢Å“â€¦ Registered Successfully! You can now log in.";
+                    $msg = "Registered Successfully! You can now log in.";
                 } else {
-                    $msg = "Ã¢ÂÅ’ Registration failed. Please try again.";
+                    $msg = "Registration failed. Please try again.";
                 }
             } catch (Throwable $e) {
                 if ($e->getCode() == 1062) {
-                    $msg = "Ã¢ÂÅ’ This email address is already registered!";
+                    $msg = "This email address is already registered!";
                 } else {
-                    $msg = "Ã¢ÂÅ’ Registration error: " . $e->getMessage();
+                    $msg = "Registration error: " . $e->getMessage();
                 }
             }
         }

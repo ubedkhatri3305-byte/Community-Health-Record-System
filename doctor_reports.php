@@ -229,24 +229,24 @@ $patients = $stmt->get_result();
 
 <div class="container">
     
-    <!-- ðŸ” TOPBAR -->
+    <!-- 🔝 TOPBAR -->
     <div class="topbar">
         <div style="display:flex;align-items:center;gap:12px;">
             <img src="assets/images/logo.png" alt="CHR Logo" style="width:42px;height:42px;border-radius:10px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,0.2);border:1.5px solid rgba(255,255,255,0.4);">
             <div>
-                <h2>ðŸ“‹ Patient Reports</h2>
+                <h2>📋 Patient Reports</h2>
                 <p style="margin: 3px 0 0; font-size: 14px; opacity: 0.9;">
                     View your patients' lab reports
                 </p>
             </div>
         </div>
         <div>
-            <a href="dashboard_doctor.php">â† Back to Dashboard</a>
+            <a href="dashboard_doctor.php">← Back to Dashboard</a>
             <a href="logout.php">Logout</a>
         </div>
     </div>
 
-    <!-- ðŸ” SEARCH -->
+    <!-- 🔍 SEARCH -->
     <div class="search-box">
         <input 
             type="text" 
@@ -255,30 +255,30 @@ $patients = $stmt->get_result();
             onkeyup="filterPatients()">
     </div>
 
-    <!-- ðŸ‘¥ PATIENTS GRID -->
+    <!-- 👥 PATIENTS GRID -->
     <div class="grid" id="patientsGrid">
         <?php if ($patients->num_rows === 0): ?>
             <div style="grid-column: 1 / -1;">
                 <div class="empty-state">
-                    <div class="empty-state-icon">ðŸ‘¥</div>
+                    <div class="empty-state-icon">👥</div>
                     <p>No patients found. Once you have accepted appointments, patients will appear here.</p>
                 </div>
             </div>
         <?php else: ?>
             <?php while ($patient = $patients->fetch_assoc()): ?>
                 <div class="patient-card" data-name="<?= strtolower($patient['name']) ?>" data-email="<?= strtolower($patient['email']) ?>">
-                    <div class="patient-name">ðŸ‘¤ <?= htmlspecialchars($patient['name']) ?></div>
+                    <div class="patient-name">👤 <?= htmlspecialchars($patient['name']) ?></div>
                     
                     <div class="patient-info">
-                        <strong>ðŸ“§ Email:</strong> <?= htmlspecialchars($patient['email']) ?>
+                        <strong>📧 Email:</strong> <?= htmlspecialchars($patient['email']) ?>
                     </div>
                     
                     <div class="patient-info">
-                        <strong>ðŸ“ž Phone:</strong> <?= htmlspecialchars($patient['phone']) ?>
+                        <strong>📞 Phone:</strong> <?= htmlspecialchars($patient['phone']) ?>
                     </div>
                     
                     <div class="report-count">
-                        ðŸ“„ <?= $patient['total_reports'] ?> Report<?= $patient['total_reports'] !== 1 ? 's' : '' ?>
+                        📄 <?= $patient['total_reports'] ?> Report<?= $patient['total_reports'] !== 1 ? 's' : '' ?>
                     </div>
                     
                     <button class="btn btn-primary" style="margin-top: 12px; width: 100%;" 
@@ -292,7 +292,7 @@ $patients = $stmt->get_result();
 
 </div>
 
-<!-- ðŸ“‹ MODAL FOR REPORTS -->
+<!-- 📋 MODAL FOR REPORTS -->
 <div id="reportsModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -336,16 +336,16 @@ function viewPatientReports(patientId, patientName) {
                     const downloadUrl = report.download_url || ('download_report.php?id=' + report.id);
                     reportsList.innerHTML += `
                         <div class="report-item">
-                            <div class="report-test">ðŸ”¬ ${report.test_name}</div>
+                            <div class="report-test">🔬 ${report.test_name}</div>
                             <div style="font-size: 12px; color: #6b7280; margin-bottom: 8px;">
-                                ðŸ“… ${report.uploaded_at || 'Recently uploaded'} &bull; ðŸ“„ ${report.report_file}
+                                📅 ${report.uploaded_at || 'Recently uploaded'} &bull; 📄 ${report.report_file}
                             </div>
                             <div class="report-file" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
                                 <a href="${viewUrl}" target="_blank" class="btn" style="background:#2563eb;color:#fff;padding:6px 14px;font-size:13px;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
-                                    ðŸ‘ï¸ View Report
+                                    👁️ View Report
                                 </a>
                                 <a href="${downloadUrl}" download="${report.report_file}" class="btn" style="background:#059669;color:#fff;padding:6px 14px;font-size:13px;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
-                                    ðŸ“¥ Download Report
+                                    📥 Download Report
                                 </a>
                             </div>
                         </div>

@@ -36,14 +36,14 @@ $lab_appts = $stmt->get_result();
 <div class="topbar">
     <div class="brand">Lab Appointments</div>
     <div>
-        <a href="lab_booking.php">ðŸ§ª Book Lab Test</a>
-        <a href="dashboard_patient.php">â¬… Back to Dashboard</a>
+        <a href="lab_booking.php">🧪 Book Lab Test</a>
+        <a href="dashboard_patient.php">⬅ Back to Dashboard</a>
         <a href="logout.php">Logout</a>
     </div>
 </div>
 
 <div class="card">
-    <h3 class="header-title">ðŸ§ª Your Lab Appointments</h3>
+    <h3 class="header-title">🧪 Your Lab Appointments</h3>
 
     <?php if ($lab_appts->num_rows === 0): ?>
         <p style="color:var(--text-muted);font-size:14px;">No lab appointments yet.</p>
@@ -53,7 +53,7 @@ $lab_appts = $stmt->get_result();
             <div>
                 <b style="color:var(--primary-dark);"><?= htmlspecialchars($l['lab_name']) ?></b><br>
                 <span style="font-size:13px;color:var(--text-secondary);">
-                    <?= htmlspecialchars($l['test_name']) ?> &bull; ðŸ“… <?= htmlspecialchars($l['appointment_date']) ?>
+                    <?= htmlspecialchars($l['test_name']) ?> &bull; 📅 <?= htmlspecialchars($l['appointment_date']) ?>
                 </span>
             </div>
             <div>

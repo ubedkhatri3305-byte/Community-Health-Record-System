@@ -260,22 +260,22 @@ $lab_reports = $stmt_reports->get_result();
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleLabSidebar(false)"></div>
 <aside class="patient-sidebar" id="labSidebar" aria-label="Laboratory Menu">
     <div class="sidebar-header">
-        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">ðŸ”¬ <?= htmlspecialchars($user['name']) ?></div>
-        <button type="button" class="sidebar-close-btn" onclick="toggleLabSidebar(false)" aria-label="Close Menu">âœ•</button>
+        <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">🔬 <?= htmlspecialchars($user['name']) ?></div>
+        <button type="button" class="sidebar-close-btn" onclick="toggleLabSidebar(false)" aria-label="Close Menu">✕</button>
     </div>
     <nav class="sidebar-nav">
-        <a href="notification.php">ðŸ”” Notifications</a>
-        <a href="edit_hospital_profile.php">âš™ï¸ Settings</a>
-        <a href="logout.php" class="sidebar-logout">ðŸšª Logout</a>
+        <a href="notification.php">🔔 Notifications</a>
+        <a href="edit_hospital_profile.php">⚙️ Settings</a>
+        <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
     </nav>
 </aside>
 
 <div class="container">
     
-    <!-- ðŸ” TOPBAR -->
+    <!-- 🔝 TOPBAR -->
     <div class="topbar">
         <div style="display:flex;align-items:center;gap:12px;">
-            <button type="button" class="sidebar-toggle-btn" onclick="toggleLabSidebar(true)">â˜° Menu</button>
+            <button type="button" class="sidebar-toggle-btn" onclick="toggleLabSidebar(true)">☰ Menu</button>
             <img src="assets/images/logo.png" alt="CHR Logo" style="width:42px;height:42px;border-radius:10px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,0.2);border:1.5px solid rgba(255,255,255,0.4);">
             <div>
                 <h2>Laboratory Dashboard</h2>
@@ -301,37 +301,37 @@ $lab_reports = $stmt_reports->get_result();
         </div>
     </div>
 
-    <!-- ðŸ“Š GRID LAYOUT -->
+    <!-- 📊 GRID LAYOUT -->
     <div class="grid-container">
         
-        <!-- ðŸ“‹ LAB APPOINTMENTS SECTION -->
+        <!-- 📋 LAB APPOINTMENTS SECTION -->
         <div class="card">
-            <h3>ðŸ“… Lab Appointments</h3>
+            <h3>📅 Lab Appointments</h3>
             
             <?php if ($lab_appointments->num_rows === 0): ?>
                 <div class="empty-state">
-                    <div class="empty-state-icon">ðŸ“­</div>
+                    <div class="empty-state-icon">📭</div>
                     <p>No lab appointments yet</p>
                 </div>
             <?php else: ?>
                 <?php while ($appt = $lab_appointments->fetch_assoc()): ?>
                     <div class="appointment-item">
-                        <div class="test-name">ðŸ§¬ <?= htmlspecialchars($appt['test_name']) ?></div>
+                        <div class="test-name">🧬 <?= htmlspecialchars($appt['test_name']) ?></div>
                         
                         <div class="patient-info">
                             <strong>Patient:</strong> <?= htmlspecialchars($appt['patient_name']) ?>
                         </div>
                         
                         <div class="patient-info">
-                            <strong>ðŸ“§ Email:</strong> <?= htmlspecialchars($appt['patient_email']) ?>
+                            <strong>📧 Email:</strong> <?= htmlspecialchars($appt['patient_email']) ?>
                         </div>
                         
                         <div class="patient-info">
-                            <strong>ðŸ“ž Phone:</strong> <?= htmlspecialchars($appt['patient_phone']) ?>
+                            <strong>📞 Phone:</strong> <?= htmlspecialchars($appt['patient_phone']) ?>
                         </div>
                         
                         <div class="patient-info">
-                            <strong>ðŸ“… Appointment Date:</strong> <?= htmlspecialchars($appt['appointment_date']) ?>
+                            <strong>📅 Appointment Date:</strong> <?= htmlspecialchars($appt['appointment_date']) ?>
                         </div>
                         
                         <span class="status-badge status-<?= $appt['status'] ?: 'pending' ?>">
@@ -341,14 +341,14 @@ $lab_reports = $stmt_reports->get_result();
                         <div class="action-buttons">
                             <?php if (empty($appt['status']) || $appt['status'] === 'pending'): ?>
                                 <a href="laboratory_dashboard.php?action=accepted&appt_id=<?= $appt['id'] ?>" class="btn btn-success">
-                                    âœ”ï¸ Accept
+                                    ✔️ Accept
                                 </a>
                                 <a href="laboratory_dashboard.php?action=rejected&appt_id=<?= $appt['id'] ?>" class="btn btn-danger">
-                                    âŒ Reject
+                                    ❌ Reject
                                 </a>
                             <?php elseif ($appt['status'] === 'accepted'): ?>
                                 <a href="upload_report.php?id=<?= $appt['id'] ?>" class="btn btn-primary">
-                                    ðŸ“¤ Upload Report
+                                    📤 Upload Report
                                 </a>
                             <?php endif; ?>
                         </div>
@@ -357,53 +357,53 @@ $lab_reports = $stmt_reports->get_result();
             <?php endif; ?>
         </div>
 
-        <!-- ðŸ“„ LAB REPORTS SECTION -->
+        <!-- 📄 LAB REPORTS SECTION -->
         <div class="card">
-            <h3>ðŸ“Š Lab Reports</h3>
+            <h3>📊 Lab Reports</h3>
             
             <?php if ($lab_reports->num_rows === 0): ?>
                 <div class="empty-state">
-                    <div class="empty-state-icon">ðŸ“„</div>
+                    <div class="empty-state-icon">📄</div>
                     <p>No reports uploaded yet</p>
                 </div>
             <?php else: ?>
                 <?php while ($report = $lab_reports->fetch_assoc()): ?>
                     <div class="report-item">
-                        <div class="test-name">ðŸ”¬ <?= htmlspecialchars($report['test_name']) ?></div>
+                        <div class="test-name">🔬 <?= htmlspecialchars($report['test_name']) ?></div>
                         
                         <div class="patient-info">
                             <strong>Patient:</strong> <?= htmlspecialchars($report['patient_name']) ?>
                         </div>
                         
                         <div class="patient-info">
-                            <strong>ðŸ“§ Email:</strong> <?= htmlspecialchars($report['patient_email']) ?>
+                            <strong>📧 Email:</strong> <?= htmlspecialchars($report['patient_email']) ?>
                         </div>
                         
                         <div class="patient-info">
-                            <strong>ðŸ“ž Phone:</strong> <?= htmlspecialchars($report['patient_phone']) ?>
+                            <strong>📞 Phone:</strong> <?= htmlspecialchars($report['patient_phone']) ?>
                         </div>
                         
                         <div class="patient-info">
-                            <strong>ðŸ“ File:</strong> 
+                            <strong>📝 File:</strong> 
                             <a href="view_report.php?id=<?= (int)$report['id'] ?>" 
                                target="_blank" 
                                class="file-link">
-                                ðŸ“„ <?= htmlspecialchars(basename($report['report_file'])) ?>
+                                📄 <?= htmlspecialchars(basename($report['report_file'])) ?>
                             </a>
                         </div>
                         
-                        <span class="badge">âœ… Completed</span>
+                        <span class="badge">✅ Completed</span>
                         
                         <div class="action-buttons">
                             <a href="view_report.php?id=<?= (int)$report['id'] ?>" 
                                target="_blank" 
                                class="btn btn-info">
-                                ðŸ‘ï¸ View Report
+                                👁️ View Report
                             </a>
                             <a href="download_report.php?id=<?= (int)$report['id'] ?>" 
                                download 
                                class="btn btn-primary">
-                                â¬‡ï¸ Download
+                                ⬇️ Download
                             </a>
                         </div>
                     </div>

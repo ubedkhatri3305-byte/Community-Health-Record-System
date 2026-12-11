@@ -27,7 +27,7 @@ $result = $stmt->get_result();
 <div class="center">
 <div class="card">
 
-<h2>ðŸ“‹ Doctor Leave Details</h2>
+<h2>📋 Doctor Leave Details</h2>
 
 <table class="table">
 <tr>
@@ -46,7 +46,7 @@ $result = $stmt->get_result();
 
 <br>
 
-<button onclick="history.back()" class="btn">â¬… Back</button>
+<button onclick="history.back()" class="btn">⬅ Back</button>
 
 </div>
 </div>

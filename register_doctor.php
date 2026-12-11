@@ -6,7 +6,7 @@ ensure_doctor_pic_schema($mysqli);
 $error = "";
 $countryRules = get_country_phone_rules();
 
-/* ðŸ”’ Only hospital can register doctor */
+/* 🔒 Only hospital can register doctor */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'hospital') {
     header("Location: index.php");
     exit;
@@ -36,11 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phoneRes = validate_country_phone($country_code, $raw_phone);
 
     if (empty($name) || empty($email) || empty($password) || empty($raw_phone)) {
-        $error = "âŒ Please fill all required fields!";
+        $error = "❌ Please fill all required fields!";
     } elseif ($pwdErr !== null) {
-        $error = "âŒ " . $pwdErr;
+        $error = "❌ " . $pwdErr;
     } elseif (!$phoneRes['ok']) {
-        $error = "âŒ " . $phoneRes['error'];
+        $error = "❌ " . $phoneRes['error'];
     } else {
         $phone = $phoneRes['formatted'];
         $pass  = password_hash($password, PASSWORD_DEFAULT);
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $chk->store_result();
 
             if ($chk->num_rows > 0) {
-                $error = "âŒ Email already exists!";
+                $error = "❌ Email already exists!";
             } else {
                 /* INSERT DOCTOR INTO USERS */
                 $stmt = $mysqli->prepare("
@@ -99,14 +99,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header("Location: hospital_dashboard.php");
                     exit;
                 } else {
-                    $error = "âŒ Error registering doctor!";
+                    $error = "❌ Error registering doctor!";
                 }
             }
         } catch (Throwable $e) {
             if ($e->getCode() == 1062 || str_contains($e->getMessage(), 'Duplicate entry')) {
-                $error = "âŒ Email already exists!";
+                $error = "❌ Email already exists!";
             } else {
-                $error = "âŒ Registration error: " . $e->getMessage();
+                $error = "❌ Registration error: " . $e->getMessage();
             }
         }
     }
@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <input class="input" name="specialization" placeholder="Specialization" required>
 
-<!-- âœ… NEW FIELD -->
+<!-- ✅ NEW FIELD -->
 <input class="input" name="qualification" placeholder="Qualification (MBBS, MD, etc)" required>
 
 <input class="input" name="location" placeholder="Location" required>
@@ -184,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <hr style="margin:14px 0">
 
-<a class="link" href="hospital_dashboard.php">â¬… Back to Dashboard</a>
+<a class="link" href="hospital_dashboard.php">⬅ Back to Dashboard</a>
 
 </div>
 </div>

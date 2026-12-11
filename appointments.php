@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $time        = '00:00:00'; // Token-wise booking (no fixed time slot)
 
     try {
-        /* âŒ CHECK DOCTOR LEAVE */
+        /* ❌ CHECK DOCTOR LEAVE */
         $checkLeave = $mysqli->prepare("
             SELECT 1 FROM doctor_leaves 
             WHERE doctor_id=? AND leave_date=?
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $checkLeave->store_result();
 
         if ($checkLeave->num_rows > 0) {
-            $msg = "âŒ Doctor is on leave. Please select another date.";
+            $msg = "❌ Doctor is on leave. Please select another date.";
         } else {
             $stmt = $mysqli->prepare("
                 INSERT INTO appointments 
@@ -55,17 +55,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->execute();
 
-            $docMsg = "ðŸ“… New appointment request from " . ($user['name'] ?? 'Patient') . " for $date" . ($reason ? " (Reason: $reason)" : "") . ".";
+            $docMsg = "📅 New appointment request from " . ($user['name'] ?? 'Patient') . " for $date" . ($reason ? " (Reason: $reason)" : "") . ".";
             $docNotif = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
             if ($docNotif) {
                 $docNotif->bind_param("is", $doctor_id, $docMsg);
                 $docNotif->execute();
             }
 
-            $msg = "âœ… Appointment Requested! Your Token Number will be sent via notification once the doctor accepts.";
+            $msg = "✅ Appointment Requested! Your Token Number will be sent via notification once the doctor accepts.";
         }
     } catch (Throwable $e) {
-        $msg = "âŒ Error requesting appointment: " . $e->getMessage();
+        $msg = "❌ Error requesting appointment: " . $e->getMessage();
     }
 }
 
@@ -172,7 +172,7 @@ while ($d = $doctors->fetch_assoc()) {
 <form method="post">
 <?= chr_csrf_field() ?>
 
-<!-- ðŸ” SEARCH -->
+<!-- 🔍 SEARCH -->
 <label>Search Hospital (Type name or city)</label>
 
 <input type="text" id="hospital_input" class="input" placeholder="Type hospital or city...">
@@ -197,9 +197,9 @@ style="border:1px solid #ccc;border-radius:8px;max-height:200px;overflow-y:auto;
 <br>
 <small>
 <?php if($h['is_open']): ?>
-ðŸŸ¢ OPEN (<?= substr($h['open_time'],0,5) ?> - <?= substr($h['close_time'],0,5) ?>)
+🟢 OPEN (<?= substr($h['open_time'],0,5) ?> - <?= substr($h['close_time'],0,5) ?>)
 <?php else: ?>
-ðŸ”´ CLOSED (<?= substr($h['open_time'],0,5) ?> - <?= substr($h['close_time'],0,5) ?>)
+🔴 CLOSED (<?= substr($h['open_time'],0,5) ?> - <?= substr($h['close_time'],0,5) ?>)
 <?php endif; ?>
 </small>
 </div>
@@ -208,7 +208,7 @@ style="border:1px solid #ccc;border-radius:8px;max-height:200px;overflow-y:auto;
    target="_blank"
    style="padding:5px 10px;background:#10b981;color:white;border-radius:4px;text-decoration:none;font-size:12px;margin-left:8px;"
    onclick="event.stopPropagation();">
-ðŸ“ Map
+📍 Map
 </a>
 
 </div>
@@ -218,21 +218,21 @@ style="border:1px solid #ccc;border-radius:8px;max-height:200px;overflow-y:auto;
 
 <input type="hidden" name="hospital_id" id="hospital_id">
 
-<!-- ï¿½ VIEW HOSPITAL LOCATION -->
+<!-- � VIEW HOSPITAL LOCATION -->
 <button type="button" id="view_location_btn" 
         style="display:none;margin-top:10px;background:#10b981;"
         onclick="viewHospitalLocation()">
-ðŸ“ View Selected Hospital Location
+📍 View Selected Hospital Location
 </button>
 
-<!-- ï¿½ðŸ‘¨â€âš•ï¸ DOCTOR -->
+<!-- �👨‍⚕️ DOCTOR -->
 <!-- DOCTOR SWIPE CAROUSEL & SELECT -->
 <div class="doc-carousel-wrap" id="doctor_carousel_wrap" style="display:none;">
     <div class="doc-carousel-header">
         <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);">Swipe &amp; Select Doctor</label>
         <div class="doc-carousel-nav">
-            <button type="button" class="doc-nav-btn" onclick="scrollDocCarousel(-190)" aria-label="Previous doctor">â€¹</button>
-            <button type="button" class="doc-nav-btn" onclick="scrollDocCarousel(190)" aria-label="Next doctor">â€º</button>
+            <button type="button" class="doc-nav-btn" onclick="scrollDocCarousel(-190)" aria-label="Previous doctor">‹</button>
+            <button type="button" class="doc-nav-btn" onclick="scrollDocCarousel(190)" aria-label="Next doctor">›</button>
         </div>
     </div>
     <div class="doc-carousel" id="doctor_carousel">
@@ -277,7 +277,7 @@ Dr. <?= htmlspecialchars($d['name']) ?> (<?= htmlspecialchars($d['specialization
 <div id="leave_msg" style="color:red;font-size:13px;"></div>
 
 <div style="background:var(--primary-light);border:1px solid #bfe3ed;color:var(--primary-dark);padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;">
-  ðŸŽ« <strong>Token-Wise Queue:</strong> No fixed time slot needed. Once accepted, you will receive your <strong>Token Number</strong> via notification and can track the live running token on your dashboard.
+  🎫 <strong>Token-Wise Queue:</strong> No fixed time slot needed. Once accepted, you will receive your <strong>Token Number</strong> via notification and can track the live running token on your dashboard.
 </div>
 
 <textarea name="reason" class="input" rows="3" placeholder="Reason"></textarea>
@@ -292,7 +292,7 @@ Dr. <?= htmlspecialchars($d['name']) ?> (<?= htmlspecialchars($d['specialization
 </div>
 
 <script>
-/* ðŸ“ LOCATION PERMISSION */
+/* 📍 LOCATION PERMISSION */
 if (navigator.geolocation && !window.location.search.includes("lat")) {
 
     navigator.geolocation.getCurrentPosition(
@@ -307,7 +307,7 @@ if (navigator.geolocation && !window.location.search.includes("lat")) {
     );
 }
 
-/* ðŸ” SEARCH */
+/* 🔍 SEARCH */
 const input = document.getElementById("hospital_input");
 const list = document.getElementById("hospital_list");
 const items = document.querySelectorAll(".hospital-item");
@@ -341,13 +341,13 @@ items.forEach(item => {
     });
 });
 
-/* ðŸ“ VIEW HOSPITAL LOCATION */
+/* 📍 VIEW HOSPITAL LOCATION */
 function viewHospitalLocation() {
     let hospitalId = document.getElementById("hospital_id").value;
     if (hospitalId) {
         window.open("hospital_map.php?id=" + hospitalId, "_blank");
     } else {
-        alert("âŒ Please select a hospital first!");
+        alert("❌ Please select a hospital first!");
     }
 }
 
@@ -399,7 +399,7 @@ function scrollDocCarousel(offset) {
     if (el) el.scrollBy({ left: offset, behavior: "smooth" });
 }
 
-/* âŒ LEAVE CHECK */
+/* ❌ LEAVE CHECK */
 const doctorSelect = document.getElementById("doctor_select");
 const dateInput = document.querySelector("input[name='appt_date']");
 const msg = document.getElementById("leave_msg");
@@ -413,7 +413,7 @@ function checkDoctorLeave() {
     let date = dateInput.value;
 
     if (date && leaves.includes(date)) {
-        msg.innerHTML = "âŒ Doctor is on leave. Choose another date.";
+        msg.innerHTML = "❌ Doctor is on leave. Choose another date.";
         btn.disabled = true;
     } else {
         msg.innerHTML = "";

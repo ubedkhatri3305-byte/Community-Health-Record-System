@@ -14,7 +14,7 @@ $error = "";
 
 /* ================= SUCCESS MESSAGE ================= */
 if (isset($_GET['success'])) {
-    $msg = "âœ… Profile updated successfully";
+    $msg = "✅ Profile updated successfully";
 }
 
 /* ================= GET PROFILE ================= */
@@ -90,12 +90,12 @@ if (isset($_POST['update_profile'])) {
             $stmt2->execute();
         }
 
-        /* ðŸ”¥ REDIRECT (IMPORTANT) */
+        /* 🔥 REDIRECT (IMPORTANT) */
         header("Location: edit_doctor_profile.php?success=1");
         exit;
 
     } catch (Exception $e) {
-        $error = "âŒ " . $e->getMessage();
+        $error = "❌ " . $e->getMessage();
     }
 }
 
@@ -135,10 +135,10 @@ if (isset($_POST['change_password'])) {
         bump_session_version($mysqli, (int)$doctor['id'], 'doctor');
         $_SESSION['session_version'] = (int)($_SESSION['session_version'] ?? 1) + 1;
 
-        $msg = "✅ Password updated";
+        $msg = "? Password updated";
 
     } catch (Exception $e) {
-        $error = "âŒ " . $e->getMessage();
+        $error = "❌ " . $e->getMessage();
     }
 }
 ?>
@@ -157,7 +157,7 @@ if (isset($_POST['change_password'])) {
 <div class="container">
 
 <div class="topbar">
-  <h3>ðŸ‘¨â€âš•ï¸ Doctor Profile</h3>
+  <h3>👨‍⚕️ Doctor Profile</h3>
   <div>
     <a href="dashboard_doctor.php">Dashboard</a> |
     <a href="logout.php">Logout</a>

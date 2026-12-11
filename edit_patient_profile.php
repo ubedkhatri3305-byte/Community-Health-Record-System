@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/_config.php';
 ensure_logged_in();
-ensure_role('patient');   // ðŸ” doctor blocked
+ensure_role('patient');   // 🔐 doctor blocked
 
 $patient = current_user($mysqli);
 $msg = "";
@@ -23,7 +23,7 @@ if (isset($_POST['update_profile'])) {
             $chk->bind_param("si", $email, $patient['id']);
             $chk->execute();
             if ($chk->get_result()->num_rows > 0) {
-                $error = "âŒ This email is already registered to another account.";
+                $error = "❌ This email is already registered to another account.";
             } else {
                 $stmt = $mysqli->prepare("
                     UPDATE users 
@@ -40,11 +40,11 @@ if (isset($_POST['update_profile'])) {
                 );
                 $stmt->execute();
 
-                $msg = "âœ… Profile updated successfully";
+                $msg = "✅ Profile updated successfully";
                 $patient = current_user($mysqli); // refresh data
             }
         } catch (Throwable $e) {
-            $error = "âŒ Error updating profile: " . $e->getMessage();
+            $error = "❌ Error updating profile: " . $e->getMessage();
         }
     } else {
         $error = "Name and Email are required";
@@ -67,11 +67,11 @@ if (isset($_POST['change_password'])) {
         $row = $stmt->get_result()->fetch_assoc();
 
         if (!$row || !password_verify($old_pass, $row['password'])) {
-            $error = "âŒ Old password is incorrect";
+            $error = "❌ Old password is incorrect";
         } elseif ($new_pass !== $confirm) {
-            $error = "âŒ New passwords do not match";
+            $error = "❌ New passwords do not match";
         } elseif (strlen($new_pass) < 6) {
-            $error = "âŒ Password must be at least 6 characters";
+            $error = "❌ Password must be at least 6 characters";
         } else {
             $hash = password_hash($new_pass, PASSWORD_DEFAULT);
             $stmt = $mysqli->prepare("UPDATE users SET password=? WHERE id=?");
@@ -81,10 +81,10 @@ if (isset($_POST['change_password'])) {
             bump_session_version($mysqli, (int)$patient['id'], 'patient');
             $_SESSION['session_version'] = (int)($_SESSION['session_version'] ?? 1) + 1;
 
-            $msg = "✅ Password changed successfully";
+            $msg = "? Password changed successfully";
         }
     } catch (Throwable $e) {
-        $error = "âŒ Error changing password: " . $e->getMessage();
+        $error = "❌ Error changing password: " . $e->getMessage();
     }
 }
 ?>

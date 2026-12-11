@@ -130,12 +130,12 @@ if (!$filePath && empty($fileBlob)) {
     </head>
     <body class="center" style="min-height:100vh;padding:20px;">
         <div class="card" style="max-width:480px;text-align:center;">
-            <div style="font-size:48px;margin-bottom:12px;">ðŸ“âš ï¸</div>
+            <div style="font-size:48px;margin-bottom:12px;">📁⚠️</div>
             <h2 style="margin-bottom:10px;">File Unavailable for Download</h2>
             <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">
                 The requested file (<code><?= htmlspecialchars($clean_name) ?></code>) cannot be loaded from the storage folder.
             </p>
-            <button onclick="history.back()" class="btn">â¬… Go Back</button>
+            <button onclick="history.back()" class="btn">⬅ Go Back</button>
         </div>
     </body>
     </html>

@@ -17,9 +17,9 @@ $doctor = $dinfo->get_result()->fetch_assoc();
 
 /* ===============================================================
    APPOINTMENTS FOR SELECTED DATE
-   â€“ Use rescheduled_date if set (appointment moved to new date),
+   – Use rescheduled_date if set (appointment moved to new date),
      otherwise use appt_date.
-   â€“ The original date row must NOT appear if rescheduled.
+   – The original date row must NOT appear if rescheduled.
    =============================================================== */
 $stmt = $mysqli->prepare("
     SELECT a.*, u.name AS patient_name
@@ -324,15 +324,15 @@ while ($r = $cal_res->fetch_assoc()) {
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleDoctorSidebar(false)"></div>
 <aside class="patient-sidebar" id="doctorSidebar" aria-label="Doctor Menu">
   <div class="sidebar-header">
-    <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">ðŸ©º Dr. <?= htmlspecialchars($doctor['name'] ?? 'Doctor') ?></div>
-    <button type="button" class="sidebar-close-btn" onclick="toggleDoctorSidebar(false)" aria-label="Close Menu">âœ•</button>
+    <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">🩺 Dr. <?= htmlspecialchars($doctor['name'] ?? 'Doctor') ?></div>
+    <button type="button" class="sidebar-close-btn" onclick="toggleDoctorSidebar(false)" aria-label="Close Menu">✕</button>
   </div>
   <nav class="sidebar-nav">
-    <a href="doctor_prescriptions.php">ðŸ’Š Prescriptions</a>
-    <a href="doctor_reports.php">ðŸ“‹ Reports</a>
-    <a href="notification.php">ðŸ”” Notifications</a>
-    <a href="edit_doctor_profile.php">âœï¸ Edit Profile</a>
-    <a href="logout.php" class="sidebar-logout">ðŸšª Logout</a>
+    <a href="doctor_prescriptions.php">💊 Prescriptions</a>
+    <a href="doctor_reports.php">📋 Reports</a>
+    <a href="notification.php">🔔 Notifications</a>
+    <a href="edit_doctor_profile.php">✏️ Edit Profile</a>
+    <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
   </nav>
 </aside>
 
@@ -341,7 +341,7 @@ while ($r = $cal_res->fetch_assoc()) {
 <!-- TOP -->
 <div class="topbar">
   <div style="display:flex;align-items:center;gap:12px;">
-    <button type="button" class="sidebar-toggle-btn" onclick="toggleDoctorSidebar(true)">â˜° Menu</button>
+    <button type="button" class="sidebar-toggle-btn" onclick="toggleDoctorSidebar(true)">☰ Menu</button>
     <div class="brand">Doctor Dashboard</div>
   </div>
   <div>
@@ -356,8 +356,8 @@ while ($r = $cal_res->fetch_assoc()) {
     <h1>Compassionate Clinical Care</h1>
     <p>Review your daily consultation schedule, manage patient appointments, and issue digital prescriptions.</p>
     <div class="hero-actions">
-      <a href="doctor_prescriptions.php" class="btn">ðŸ’Š Prescriptions</a>
-      <a href="doctor_reports.php" class="btn btn-gray">ðŸ“‹ Patient Reports</a>
+      <a href="doctor_prescriptions.php" class="btn">💊 Prescriptions</a>
+      <a href="doctor_reports.php" class="btn btn-gray">📋 Patient Reports</a>
     </div>
   </div>
   <div class="hero-media">
@@ -367,7 +367,7 @@ while ($r = $cal_res->fetch_assoc()) {
 
 <!-- MARK LEAVE -->
 <div class="card">
-<h3>ðŸ©º Mark Leave</h3>
+<h3>🩺 Mark Leave</h3>
 
 <form method="post" action="doctor_leave.php" style="display:flex;gap:10px;flex-wrap:wrap">
   <?= chr_csrf_field() ?>
@@ -394,7 +394,7 @@ while ($r = $cal_res->fetch_assoc()) {
 <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
     <div>
-      <h3 class="header-title" style="margin-bottom:4px;">ðŸŽ« Live Running Token (<?= date('d M Y', strtotime($search_date)) ?>)</h3>
+      <h3 class="header-title" style="margin-bottom:4px;">🎫 Live Running Token (<?= date('d M Y', strtotime($search_date)) ?>)</h3>
       <div style="font-size:13px;color:var(--text-secondary);">
         Updating the running token automatically notifies the next patient (~15 mins before their turn) and the patient now being served.
       </div>
@@ -403,8 +403,8 @@ while ($r = $cal_res->fetch_assoc()) {
       <div style="background:var(--primary-light);color:var(--primary-dark);padding:8px 16px;border-radius:var(--radius-full);font-weight:800;font-size:1.05rem;">
         Running: #<span id="runningTokenDisplay"><?= (int)$current_running_token ?></span>
       </div>
-      <button type="button" class="btn btn-gray btn-sm" onclick="changeRunningToken(-1)">âž– Prev</button>
-      <button type="button" class="btn btn-sm" onclick="changeRunningToken(1)">âž• Next Token</button>
+      <button type="button" class="btn btn-gray btn-sm" onclick="changeRunningToken(-1)">➖ Prev</button>
+      <button type="button" class="btn btn-sm" onclick="changeRunningToken(1)">➕ Next Token</button>
       <input type="number" id="runningTokenInput" min="0" value="<?= (int)$current_running_token ?>" class="input" style="width:82px;margin-bottom:0;padding:7px 10px;">
       <button type="button" class="btn btn-success btn-sm" onclick="setRunningToken(document.getElementById('runningTokenInput').value)">Update</button>
     </div>
@@ -436,7 +436,7 @@ while ($r = $cal_res->fetch_assoc()) {
 <!-- SHOW RESCHEDULED OR ORIGINAL DATE -->
 <?php if ($isRescheduled): ?>
 <div style="background:#fff7ed;color:#9a3412;padding:6px;border-radius:6px;margin:5px 0;">
-  ðŸ”„ Rescheduled: Originally <s><?= $a['appt_date'] ?></s><br>
+  🔄 Rescheduled: Originally <s><?= $a['appt_date'] ?></s><br>
   <b>New Date: <?= $a['rescheduled_date'] ?></b>
 </div>
 <?php else: ?>
@@ -446,7 +446,7 @@ while ($r = $cal_res->fetch_assoc()) {
 <?php if (!empty($a['token_number'])): ?>
 <div style="margin:6px 0;">
   <span class="badge" style="background:var(--primary-light);color:var(--primary-dark);border:1px solid #bfe3ed;font-weight:800;font-size:13px;">
-    ðŸŽ« Token #<?= (int)$a['token_number'] ?>
+    🎫 Token #<?= (int)$a['token_number'] ?>
   </span>
 </div>
 <?php endif; ?>
@@ -468,23 +468,23 @@ Status:
 <!-- ACTIONS -->
 <div id="actions-<?= $a['id'] ?>" style="<?= $canEdit ? '' : 'display:none;' ?> margin-bottom:8px;">
 
-<button class="btn" onclick="doAction(<?= $a['id'] ?>,'accepted')">âœ” Accept</button>
+<button class="btn" onclick="doAction(<?= $a['id'] ?>,'accepted')">✔ Accept</button>
 
-<button class="btn btn-red" onclick="doAction(<?= $a['id'] ?>,'rejected')">âœ– Reject</button>
+<button class="btn btn-red" onclick="doAction(<?= $a['id'] ?>,'rejected')">✖ Reject</button>
 
-<button class="btn" style="background:#d97706;" onclick="openModal(<?= $a['id'] ?>)">ðŸ”„ Reschedule</button>
+<button class="btn" style="background:#d97706;" onclick="openModal(<?= $a['id'] ?>)">🔄 Reschedule</button>
 
 </div>
 
 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:6px;">
   <a href="add_prescription.php?patient_id=<?= (int)$a['patient_id'] ?>&appointment_id=<?= (int)$a['id'] ?>" class="btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); text-decoration:none; display:inline-flex; align-items:center; gap:5px; padding:6px 14px; font-size:13px; font-weight:600; border-radius:6px; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
-    ðŸ’Š Prescribe Medicine
+    💊 Prescribe Medicine
   </a>
 
   <!-- EDIT BUTTON (shown when accepted/rejected) -->
   <?php if (!$canEdit): ?>
   <div id="edit-toggle-<?= $a['id'] ?>" style="display:inline-block;">
-    <button class="btn btn-gray" onclick="enableEdit(<?= $a['id'] ?>)" style="padding:6px 12px; font-size:12px;">âœ Edit Decision</button>
+    <button class="btn btn-gray" onclick="enableEdit(<?= $a['id'] ?>)" style="padding:6px 12px; font-size:12px;">✏ Edit Decision</button>
   </div>
   <?php endif; ?>
 </div>
@@ -497,7 +497,7 @@ Status:
 <!-- CALENDAR TOGGLE -->
 <div style="margin-top:16px;">
   <button class="btn" onclick="toggleCalendar()" id="cal-btn" style="width:auto;display:inline-flex;padding:10px 22px;">
-    ðŸ“… Show Calendar
+    📅 Show Calendar
   </button>
 </div>
 
@@ -520,7 +520,7 @@ Status:
 <div class="modal" id="modal">
 <div class="modal-content">
 
-<h3>ðŸ”„ Reschedule</h3>
+<h3>🔄 Reschedule</h3>
 
 <form id="resForm">
   <label>New Date</label><br>
@@ -535,14 +535,14 @@ Status:
 </div>
 </div>
 
-<!-- ðŸ“‹ EVENT DETAILS MODAL -->
+<!-- 📋 EVENT DETAILS MODAL -->
 <div class="modal" id="eventModal">
   <div class="modal-content" style="max-width:380px;">
     <h3 id="evModalTitle" style="margin-top:0;margin-bottom:12px;color:var(--primary-dark);">Appointment Details</h3>
     <div id="evModalBody" style="margin:16px 0;font-size:14px;color:var(--text-secondary);line-height:1.6;"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a id="evModalPatientLink" href="#" class="btn" style="flex:1;background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;text-decoration:none;border-radius:6px;">ðŸ‘¤ Patient</a>
-      <a id="evModalDateLink" href="#" class="btn" style="flex:1;background:#0d9488;color:#fff;padding:8px 12px;font-size:13px;text-decoration:none;border-radius:6px;">ðŸ“… Date View</a>
+      <a id="evModalPatientLink" href="#" class="btn" style="flex:1;background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;text-decoration:none;border-radius:6px;">👤 Patient</a>
+      <a id="evModalDateLink" href="#" class="btn" style="flex:1;background:#0d9488;color:#fff;padding:8px 12px;font-size:13px;text-decoration:none;border-radius:6px;">📅 Date View</a>
       <button onclick="closeEventModal()" class="btn btn-gray" style="flex:1;padding:8px 12px;font-size:13px;border-radius:6px;">Close</button>
     </div>
   </div>
@@ -573,7 +573,7 @@ function setRunningToken(val) {
         document.getElementById('runningTokenDisplay').textContent = currentRunningToken;
         document.getElementById('runningTokenInput').value = currentRunningToken;
         const msgEl = document.getElementById('tokenUpdateMsg');
-        msgEl.textContent = 'âœ… Running token updated to #' + currentRunningToken + (data.notified > 0 ? ' (' + data.notified + ' patient notification sent)' : '');
+        msgEl.textContent = '✅ Running token updated to #' + currentRunningToken + (data.notified > 0 ? ' (' + data.notified + ' patient notification sent)' : '');
         msgEl.style.display = 'block';
       }
     });
@@ -605,7 +605,7 @@ function doAction(id, status) {
     if (apptEl && !document.getElementById('edit-toggle-' + id)) {
       const div = document.createElement('div');
       div.id = 'edit-toggle-' + id;
-      div.innerHTML = '<button class="btn btn-gray" onclick="enableEdit(' + id + ')">âœ Edit Decision</button>';
+      div.innerHTML = '<button class="btn btn-gray" onclick="enableEdit(' + id + ')">✏ Edit Decision</button>';
       apptEl.appendChild(div);
     }
   });
@@ -638,7 +638,7 @@ function closeModal() {
 function openEventModal(event) {
   const props = event.extendedProps || {};
   if (props.is_leave) {
-    document.getElementById('evModalTitle').textContent = 'ðŸš« Doctor Leave Day';
+    document.getElementById('evModalTitle').textContent = '🚫 Doctor Leave Day';
     document.getElementById('evModalBody').innerHTML = `
       <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:8px;color:#991b1b;">
         <strong>Date:</strong> ${props.date}<br>
@@ -659,14 +659,14 @@ function openEventModal(event) {
   };
 
   const stColor = statusColors[props.status] || '#475569';
-  document.getElementById('evModalTitle').textContent = 'ðŸ‘¤ ' + (props.patient_name || 'Appointment');
+  document.getElementById('evModalTitle').textContent = '👤 ' + (props.patient_name || 'Appointment');
   document.getElementById('evModalBody').innerHTML = `
     <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;">
       <div style="margin-bottom:6px;">
-        <strong>ðŸ“… Date:</strong> ${props.date} &bull; <strong>ðŸ• Time:</strong> ${props.time}
+        <strong>📅 Date:</strong> ${props.date} &bull; <strong>🕐 Time:</strong> ${props.time}
       </div>
       <div style="margin-bottom:6px;">
-        <strong>Status:</strong> <span style="font-weight:700;color:${stColor};text-transform:capitalize;">â— ${props.status}</span>
+        <strong>Status:</strong> <span style="font-weight:700;color:${stColor};text-transform:capitalize;">● ${props.status}</span>
       </div>
       ${props.reason ? `<div><strong>Reason:</strong> ${props.reason}</div>` : ''}
     </div>
@@ -716,7 +716,7 @@ const events = <?= json_encode($cal_events) ?>;
 
 <?php foreach ($leaves as $ld): ?>
 events.push({
-  title: 'ðŸš« Leave Day',
+  title: '🚫 Leave Day',
   start: '<?= $ld ?>',
   color: '#9333ea',
   allDay: true,
@@ -736,7 +736,7 @@ function toggleCalendar() {
 
   if (wrap.style.display === 'none') {
     wrap.style.display = 'block';
-    btn.innerHTML      = 'ðŸ“… Hide Calendar';
+    btn.innerHTML      = '📅 Hide Calendar';
 
     /* Initialise once, then update size on every reveal */
     if (!calendarReady) {
@@ -775,7 +775,7 @@ function toggleCalendar() {
     }, 100);
   } else {
     wrap.style.display = 'none';
-    btn.innerHTML      = 'ðŸ“… Show Calendar';
+    btn.innerHTML      = '📅 Show Calendar';
   }
 }
 function toggleDoctorSidebar(open) {

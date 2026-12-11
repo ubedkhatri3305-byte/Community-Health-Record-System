@@ -56,9 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $end_date = date('Y-m-d', strtotime($start_date . " + " . ($duration_days - 1) . " days"));
 
     if (!$patient_id || empty($medicine_name) || empty($dosage)) {
-        $error = "âŒ Please select a patient and fill medicine name and dosage.";
+        $error = "❌ Please select a patient and fill medicine name and dosage.";
     } elseif (!$timing_morning && !$timing_afternoon && !$timing_night && !$every_hours) {
-        $error = "âŒ Please select at least one reminder timing (Morning, Afternoon, or Night).";
+        $error = "❌ Please select at least one reminder timing (Morning, Afternoon, or Night).";
     } else {
         try {
             $stmt = $mysqli->prepare("
@@ -99,19 +99,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $slotStr = implode(', ', $slots);
 
                 $docName = $doctor['name'] ?? 'Your doctor';
-                $notifMsg = "ðŸ’Š Dr. {$docName} prescribed {$medicine_name} ({$dosage}) for {$duration_days} days. Medicine reminders scheduled: {$slotStr}.";
+                $notifMsg = "💊 Dr. {$docName} prescribed {$medicine_name} ({$dosage}) for {$duration_days} days. Medicine reminders scheduled: {$slotStr}.";
 
                 $notif = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
                 $notif->bind_param("is", $patient_id, $notifMsg);
                 @$notif->execute();
 
-                header("Location: doctor_prescriptions.php?msg=" . urlencode("âœ… Prescription for {$medicine_name} created successfully!"));
+                header("Location: doctor_prescriptions.php?msg=" . urlencode("✅ Prescription for {$medicine_name} created successfully!"));
                 exit;
             } else {
-                $error = "âŒ Failed to save prescription.";
+                $error = "❌ Failed to save prescription.";
             }
         } catch (Throwable $e) {
-            $error = "âŒ Database error: " . $e->getMessage();
+            $error = "❌ Database error: " . $e->getMessage();
         }
     }
 }
@@ -170,9 +170,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!-- TOPBAR -->
     <div class="topbar">
-        <div class="brand">ðŸ’Š Add Prescription & Schedule</div>
+        <div class="brand">💊 Add Prescription & Schedule</div>
         <div>
-            <a href="dashboard_doctor.php">â¬… Dashboard</a>
+            <a href="dashboard_doctor.php">⬅ Dashboard</a>
             <a href="doctor_prescriptions.php">All Prescriptions</a>
         </div>
     </div>
@@ -201,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $selected = ($p['id'] == $preselected_patient_id) ? 'selected' : '';
                 ?>
                     <option value="<?= $p['id'] ?>" <?= $selected ?>>
-                        ðŸ‘¤ <?= htmlspecialchars($p['name']) ?> (<?= htmlspecialchars($p['email']) ?>)
+                        👤 <?= htmlspecialchars($p['name']) ?> (<?= htmlspecialchars($p['email']) ?>)
                     </option>
                 <?php endwhile; ?>
             </select>
@@ -239,16 +239,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px;">Intake Relation (When to Take)</label>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
                 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-                    <input type="radio" name="intake_relation" value="after_meal" checked> ðŸ½ï¸ After Meal (Food ke baad)
+                    <input type="radio" name="intake_relation" value="after_meal" checked> 🍽️ After Meal (Food ke baad)
                 </label>
                 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-                    <input type="radio" name="intake_relation" value="before_meal"> ðŸ¥— Before Meal (Food se pehle)
+                    <input type="radio" name="intake_relation" value="before_meal"> 🥗 Before Meal (Food se pehle)
                 </label>
                 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-                    <input type="radio" name="intake_relation" value="with_meal"> ðŸ¥ª With Meal (Khane ke sath)
+                    <input type="radio" name="intake_relation" value="with_meal"> 🥪 With Meal (Khane ke sath)
                 </label>
                 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-                    <input type="radio" name="intake_relation" value="anytime"> â° Anytime
+                    <input type="radio" name="intake_relation" value="anytime"> ⏰ Anytime
                 </label>
             </div>
         </div>
@@ -256,7 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- REMINDER SCHEDULE SLOTS (MORNING, AFTERNOON, NIGHT) -->
         <div style="margin-bottom:20px;">
             <label style="font-weight:700;font-size:14px;display:block;margin-bottom:4px;color:var(--primary);">
-                â° Medicine Notification Schedule (Everyday Reminders)
+                ⏰ Medicine Notification Schedule (Everyday Reminders)
             </label>
             <span style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:10px;">
                 Patient will receive notifications on their device at these times:
@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="schedule-box">
                     <label>
                         <input type="checkbox" name="timing_morning" value="1" checked id="chk_morning">
-                        <span>ðŸŒ… Morning Dose</span>
+                        <span>🌅 Morning Dose</span>
                     </label>
                     <span class="badge-slot badge-morning">Morning</span>
                     <div style="margin-top:10px;">
@@ -279,7 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="schedule-box">
                     <label>
                         <input type="checkbox" name="timing_afternoon" value="1" checked id="chk_afternoon">
-                        <span>â˜€ï¸ Afternoon Dose</span>
+                        <span>☀️ Afternoon Dose</span>
                     </label>
                     <span class="badge-slot badge-afternoon">Afternoon</span>
                     <div style="margin-top:10px;">
@@ -291,7 +291,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="schedule-box">
                     <label>
                         <input type="checkbox" name="timing_night" value="1" checked id="chk_night">
-                        <span>ðŸŒ™ Night Dose</span>
+                        <span>🌙 Night Dose</span>
                     </label>
                     <span class="badge-slot badge-night">Night</span>
                     <div style="margin-top:10px;">
@@ -332,7 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- SUBMIT -->
         <div style="display:flex;gap:12px;align-items:center;">
             <button type="submit" class="btn" style="padding:12px 28px;font-size:15px;flex:1;">
-                ðŸ’¾ Save Prescription & Schedule Reminders
+                💾 Save Prescription & Schedule Reminders
             </button>
             <a href="dashboard_doctor.php" class="btn" style="background:#64748b;padding:12px 20px;">Cancel</a>
         </div>
