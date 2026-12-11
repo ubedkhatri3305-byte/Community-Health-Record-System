@@ -6,7 +6,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
 
 function chr_ensure_login_attempts_table(mysqli $mysqli): void {
     static $checked = false;
-    if ($checked) return;
+    if ($checked || (function_exists('chr_schema_is_ready') && chr_schema_is_ready('login_attempts_v1'))) return;
     $checked = true;
     @$mysqli->query("
         CREATE TABLE IF NOT EXISTS login_attempts (
@@ -19,6 +19,9 @@ function chr_ensure_login_attempts_table(mysqli $mysqli): void {
             INDEX idx_ip (ip_address, attempted_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
+    if (function_exists('chr_mark_schema_ready')) {
+        chr_mark_schema_ready('login_attempts_v1');
+    }
 }
 
 function chr_client_ip(): string {

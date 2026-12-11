@@ -18,7 +18,7 @@ if (!defined('CHR_I18N_OB_STARTED')) {
             }
             $pos = strripos($buffer, '</body>');
             if ($pos !== false) {
-                $tag = "\n<script src=\"assets/js/chr-i18n.js?v=4\" defer></script>\n";
+                $tag = "\n<script src=\"assets/js/chr-fast-ui.js?v=1\" defer></script>\n<script src=\"assets/js/chr-i18n.js?v=4\" defer></script>\n";
                 $buffer = substr_replace($buffer, $tag . substr($buffer, $pos), $pos);
             }
         }

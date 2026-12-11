@@ -72,6 +72,7 @@ if (str_starts_with($path, 'api/_private/') || str_starts_with($path, 'private/'
         $mimes = [
             'css'   => 'text/css',
             'js'    => 'application/javascript',
+            'html'  => 'text/html; charset=utf-8',
             'png'   => 'image/png',
             'jpg'   => 'image/jpeg',
             'jpeg'  => 'image/jpeg',
@@ -91,17 +92,7 @@ if (str_starts_with($path, 'api/_private/') || str_starts_with($path, 'private/'
     }
 
     // 404 Response
-    http_response_code(404);
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>404 - Page Not Found</title>';
-    echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo '<link rel="stylesheet" href="/assets/css/styles.css">';
-    echo '</head><body><div class="center" style="min-height:100vh;">';
-    echo '<div class="card" style="text-align:center;max-width:420px;padding:36px;">';
-    echo '<div class="logo">404</div>';
-    echo '<h2 style="margin:10px 0 8px 0;">Page Not Found</h2>';
-    echo '<p style="color:var(--text-muted);font-size:14px;margin-bottom:24px;">The page you are looking for does not exist or has been moved.</p>';
-    echo '<a class="btn" href="/index.php">Back to Home</a>';
-    echo '</div></div></body></html>';
+    require $rootDir . '/404.php';
     exit;
 }
 

@@ -91,8 +91,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!doctype html>
 <html>
 <head>
+<meta charset="utf-8">
 <title>Register Hospital / Laboratory</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/images/logo.png">
 <link rel="stylesheet" href="assets/css/styles.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
 <script src="assets/js/form-validation.js" defer></script>
@@ -164,6 +166,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="center" style="min-height:100vh">
 <div class="card form">
 
+<div class="logo">
+  <img src="assets/images/logo.png" alt="Community Health Record System Logo">
+</div>
 <h2>Register Hospital / Laboratory</h2>
 
 <?php if($msg): ?>
