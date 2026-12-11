@@ -87,6 +87,7 @@
     'Cancel': { hi: 'रद्द करें', gu: 'રદ કરો' },
     'Close': { hi: 'बंद करें', gu: 'બંધ કરો' },
     'Delete': { hi: 'हटाएं', gu: 'કાઢી નાખો' },
+    'Delete Account': { hi: 'खाता हटाएं', gu: 'ખાતું કાઢી નાખો' },
     'Edit': { hi: 'संपादित करें', gu: 'સંપાદિત કરો' },
     'Update': { hi: 'अपडेट करें', gu: 'અપડેટ કરો' },
     'Search': { hi: 'खोजें', gu: 'શોધો' },
@@ -479,11 +480,105 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
+  function maybeShowLoginLangPrompt() {
+    if (!document.body) return;
+    var params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (e) {
+      return;
+    }
+    if (params.get('lang_prompt') !== '1') return;
+
+    // Clean ?lang_prompt=1 from URL without reloading
+    try {
+      params.delete('lang_prompt');
+      var qs = params.toString();
+      var cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    } catch (e) {}
+
+    if (document.getElementById('chr-lang-login-popup')) return;
+
+    var pop = document.createElement('div');
+    pop.id = 'chr-lang-login-popup';
+    pop.setAttribute('data-no-translate', '1');
+    pop.style.cssText = [
+      'position:fixed',
+      'top:18px',
+      'left:50%',
+      'transform:translateX(-50%)',
+      'z-index:10001',
+      'width:min(360px, calc(100vw - 28px))',
+      'background:rgba(255,255,255,0.98)',
+      'backdrop-filter:blur(16px)',
+      '-webkit-backdrop-filter:blur(16px)',
+      'border:1.5px solid rgba(13,148,136,0.35)',
+      'border-top:4px solid #0d9488',
+      'border-radius:16px',
+      'box-shadow:0 20px 45px rgba(15,37,48,0.24)',
+      'padding:14px 16px',
+      'font-family:system-ui,-apple-system,sans-serif',
+      'color:#0f2530'
+    ].join(';');
+
+    var header = document.createElement('div');
+    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;';
+
+    var title = document.createElement('div');
+    title.style.cssText = 'font-weight:800;font-size:14px;color:#143947;';
+    title.textContent = '🌐 Select Your Language';
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '✕';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.style.cssText = 'border:none;background:transparent;font-size:15px;cursor:pointer;color:#64748b;padding:2px 6px;';
+    closeBtn.addEventListener('click', function () {
+      pop.remove();
+    });
+
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    pop.appendChild(header);
+
+    var sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;color:#475569;margin-bottom:10px;line-height:1.4;';
+    sub.textContent = 'Choose English, हिन्दी (Hindi), or ગુજરાતી (Gujarati):';
+    pop.appendChild(sub);
+
+    var btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+
+    var choices = [
+      { code: 'en', label: 'English' },
+      { code: 'hi', label: 'हिन्दी (Hindi)' },
+      { code: 'gu', label: 'ગુજરાતી (Gujarati)' }
+    ];
+    var current = getStoredLang();
+    choices.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = c.label;
+      var active = c.code === current;
+      b.style.cssText = 'flex:1 1 auto;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (active ? '#0d9488' : '#cbd5e1') + ';background:' + (active ? '#0d9488' : '#f8fafc') + ';color:' + (active ? '#ffffff' : '#0f2530') + ';';
+      b.addEventListener('click', function () {
+        setLang(c.code);
+        pop.remove();
+      });
+      btnRow.appendChild(b);
+    });
+    pop.appendChild(btnRow);
+
+    document.body.appendChild(pop);
+  }
+
   function init() {
     createSwitcher();
     var lang = getStoredLang();
     applyTranslation(lang);
     startObserver();
+    maybeShowLoginLangPrompt();
   }
 
   window.chrSetLanguage = setLang;

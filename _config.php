@@ -596,19 +596,29 @@ function current_user($mysqli) {
     ensure_session_version_schema($mysqli);
 
     if ($_SESSION['role'] === 'hospital' || $_SESSION['role'] === 'laboratory') {
-        $stmt = $mysqli->prepare(
+        $stmt = @$mysqli->prepare(
             "SELECT id, name, email, type AS role, phone, address, open_time, close_time, latitude, longitude, session_version
              FROM hospitals
              WHERE id=? LIMIT 1"
         );
+        if (!$stmt) {
+            $stmt = @$mysqli->prepare(
+                "SELECT id, name, email, type AS role, phone, address, session_version
+                 FROM hospitals
+                 WHERE id=? LIMIT 1"
+            );
+        }
     } else {
-        $stmt = $mysqli->prepare(
+        $stmt = @$mysqli->prepare(
             "SELECT id, name, email, role, phone, address, session_version
              FROM users
              WHERE id=? LIMIT 1"
         );
     }
 
+    if (!$stmt) {
+        return null;
+    }
     $stmt->bind_param("i", $_SESSION['user_id']);
     $stmt->execute();
     $u = $stmt->get_result()->fetch_assoc();

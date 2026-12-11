@@ -333,6 +333,7 @@ while ($r = $cal_res->fetch_assoc()) {
     <a href="notification.php">🔔 Notifications</a>
     <a href="edit_doctor_profile.php">✏️ Edit Profile</a>
     <a href="privacy_dpdp.php">🛡️ Privacy &amp; DPDP Rights</a>
+    <a href="delete_account.php" style="color:#b91c1c;">🗑️ Delete Account</a>
     <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
   </nav>
 </aside>

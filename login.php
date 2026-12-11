@@ -18,15 +18,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($authRes['ok']) {
         chr_rotate_csrf();
         if ($role === 'hospital') {
-            header("Location: hospital_dashboard.php");
+            header("Location: hospital_dashboard.php?lang_prompt=1");
         } elseif ($role === 'laboratory') {
-            header("Location: laboratory_dashboard.php");
+            header("Location: laboratory_dashboard.php?lang_prompt=1");
         } elseif ($role === 'doctor') {
-            header("Location: dashboard_doctor.php");
+            header("Location: dashboard_doctor.php?lang_prompt=1");
         } elseif ($role === 'admin') {
-            header("Location: dashboard_admin.php");
+            header("Location: dashboard_admin.php?lang_prompt=1");
         } else {
-            header("Location: dashboard_patient.php");
+            header("Location: dashboard_patient.php?lang_prompt=1");
         }
         exit;
     } else {

@@ -6,10 +6,14 @@ ensure_dpdp_schema($mysqli);
 $isLoggedIn = !empty($_SESSION['user_id']) && !empty($_SESSION['role']);
 $user = $isLoggedIn ? current_user($mysqli) : null;
 if ($isLoggedIn && !$user) {
-    $isLoggedIn = false;
+    $user = [
+        'id' => (int)$_SESSION['user_id'],
+        'name' => $_SESSION['name'] ?? 'User',
+        'role' => $_SESSION['role'],
+    ];
 }
 
-$role = $user['role'] ?? '';
+$role = $_SESSION['role'] ?? ($user['role'] ?? '');
 $dashboardUrl = ($role === 'doctor') ? 'dashboard_doctor.php'
     : (($role === 'hospital') ? 'hospital_dashboard.php'
     : (($role === 'laboratory') ? 'laboratory_dashboard.php'
@@ -371,20 +375,13 @@ $t = $notices[$lang];
             </ul>
         </div>
 
-        <?php if ($role === 'patient'): ?>
         <div class="card" style="border-left:4px solid #dc3838;">
-            <h3 class="header-title" style="color:#991b1b;">🗑️ Right to Erasure (Section 12(3))</h3>
+            <h3 class="header-title" style="color:#991b1b;">🗑️ Right to Erasure / Delete Account (Section 12(3))</h3>
             <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">
-                Permanently erase your personal account, medical records, appointments, prescriptions, and lab reports (unless retention is required by law).
+                Permanently delete your account and erase all associated data from the database.
             </p>
-            <form method="post" onsubmit="return confirm('This will permanently erase all your personal data. Continue?');">
-                <?= chr_csrf_field() ?>
-                <input type="hidden" name="dpdp_action" value="erase_data">
-                <input class="input" type="text" name="confirm_erase" placeholder="Type ERASE to confirm" required>
-                <button type="submit" class="btn btn-danger">Permanently Erase My Data</button>
-            </form>
+            <a href="delete_account.php" class="btn btn-danger" style="display:inline-block;text-decoration:none;">🗑️ Delete My Account</a>
         </div>
-        <?php endif; ?>
     </div>
 </div>
 <?php endif; ?>
