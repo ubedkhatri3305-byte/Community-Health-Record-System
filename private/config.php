@@ -135,7 +135,10 @@ if (session_status() === PHP_SESSION_NONE) {
 
     if ($is_serverless) {
         $secret = getenv('SESSION_SECRET');
-        if ($secret === false || trim($secret) === '') {
+        if ($secret === false || trim((string)$secret) === '') {
+            $secret = $_ENV['SESSION_SECRET'] ?? $_SERVER['SESSION_SECRET'] ?? '';
+        }
+        if (trim((string)$secret) === '') {
             error_log('CRITICAL: SESSION_SECRET environment variable is not set.');
             http_response_code(500);
             exit('Service temporarily unavailable.');
