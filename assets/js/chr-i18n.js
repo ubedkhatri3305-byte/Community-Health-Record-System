@@ -97,6 +97,8 @@
     'Delete': { hi: 'हटाएं', gu: 'કાઢી નાખો' },
     'Delete Account': { hi: 'खाता हटाएं', gu: 'ખાતું કાઢી નાખો' },
     'Edit': { hi: 'संपादित करें', gu: 'સંપાદિત કરો' },
+    'Language Preference': { hi: 'भाषा प्राथमिकता', gu: 'ભાષા પસંદગી' },
+    'Select Language': { hi: 'भाषा चुनें', gu: 'ભાષા પસંદ કરો' },
     'Update': { hi: 'अपडेट करें', gu: 'અપડેટ કરો' },
     'Search': { hi: 'खोजें', gu: 'શોધો' },
     'Filter': { hi: 'फ़िल्टर', gu: 'ફિલ્ટર' },
@@ -414,65 +416,25 @@
     applyTranslation(lang);
   }
 
-  function updateSwitcherUI(activeLang) {
-    var btns = document.querySelectorAll('#chr-lang-switcher button[data-lang]');
-    for (var i = 0; i < btns.length; i++) {
-      var isActive = btns[i].getAttribute('data-lang') === activeLang;
-      btns[i].style.background = isActive ? '#0d9488' : 'transparent';
-      btns[i].style.color = isActive ? '#ffffff' : '#1e3a46';
-      btns[i].style.fontWeight = isActive ? '700' : '600';
+  function syncProfileLangSelects(activeLang) {
+    var selects = document.querySelectorAll('select[data-chr-lang-select="1"]');
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      if (sel.value !== activeLang) {
+        sel.value = activeLang;
+      }
+      if (!sel.__chrBound) {
+        sel.__chrBound = true;
+        sel.addEventListener('change', function () {
+          try { localStorage.setItem('chr_lang_prompted', '1'); } catch (e) {}
+          setLang(this.value);
+        });
+      }
     }
   }
 
-  function createSwitcher() {
-    if (document.getElementById('chr-lang-switcher') || !document.body) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'chr-lang-switcher';
-    wrap.setAttribute('data-no-translate', '1');
-    wrap.setAttribute('aria-label', 'Language Selector');
-    wrap.style.cssText = [
-      'position:fixed',
-      'left:14px',
-      'bottom:14px',
-      'z-index:9998',
-      'display:inline-flex',
-      'align-items:center',
-      'gap:4px',
-      'padding:4px 6px',
-      'background:rgba(255,255,255,0.95)',
-      'backdrop-filter:blur(12px)',
-      '-webkit-backdrop-filter:blur(12px)',
-      'border:1px solid rgba(13,148,136,0.28)',
-      'border-radius:999px',
-      'box-shadow:0 8px 24px rgba(15,37,48,0.16)',
-      'font-family:system-ui,-apple-system,sans-serif',
-      'font-size:12px'
-    ].join(';');
-
-    var icon = document.createElement('span');
-    icon.textContent = '🌐';
-    icon.style.cssText = 'padding:0 3px 0 4px;font-size:13px;';
-    wrap.appendChild(icon);
-
-    var langs = [
-      { code: 'en', label: 'EN' },
-      { code: 'hi', label: 'हिं' },
-      { code: 'gu', label: 'ગુજ' }
-    ];
-
-    langs.forEach(function (item) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.setAttribute('data-lang', item.code);
-      btn.textContent = item.label;
-      btn.style.cssText = 'border:none;border-radius:999px;padding:4px 9px;cursor:pointer;font-size:11.5px;transition:all 0.15s ease;';
-      btn.addEventListener('click', function () {
-        setLang(item.code);
-      });
-      wrap.appendChild(btn);
-    });
-
-    document.body.appendChild(wrap);
+  function updateSwitcherUI(activeLang) {
+    syncProfileLangSelects(activeLang);
   }
 
   function startObserver() {
@@ -592,7 +554,6 @@
   }
 
   function init() {
-    createSwitcher();
     var lang = getStoredLang();
     applyTranslation(lang);
     startObserver();

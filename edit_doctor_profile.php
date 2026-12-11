@@ -221,6 +221,15 @@ if (isset($_POST['change_password'])) {
 
 </form>
 
+<hr>
+
+<h3>🌐 Language Preference</h3>
+<select class="input" data-chr-lang-select="1" aria-label="Select Language">
+  <option value="en">English</option>
+  <option value="hi">हिन्दी (Hindi)</option>
+  <option value="gu">ગુજરાતી (Gujarati)</option>
+</select>
+
 </div>
 </div>
 

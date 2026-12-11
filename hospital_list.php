@@ -7,6 +7,8 @@ $hospitals = $mysqli->query("SELECT * FROM hospitals ORDER BY created_at DESC");
 <!doctype html>
 <html>
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hospitals</title>
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>

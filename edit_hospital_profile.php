@@ -339,6 +339,14 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
 
     </form>
 
+    <hr style="margin:22px 0;">
+    <h3 style="margin-bottom:8px;">🌐 Language Preference</h3>
+    <select class="input" data-chr-lang-select="1" aria-label="Select Language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+    </select>
+
 </div>
 
 <!-- Leaflet JS -->

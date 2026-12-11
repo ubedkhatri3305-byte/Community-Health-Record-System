@@ -91,6 +91,8 @@ if (isset($_POST['change_password'])) {
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="assets/css/styles.css">
 <title>Edit Patient Profile</title>
 </head>
@@ -157,6 +159,16 @@ if (isset($_POST['change_password'])) {
 
       <button class="btn" name="change_password">Change Password</button>
     </form>
+
+    <hr style="margin:20px 0;">
+
+    <!-- LANGUAGE PREFERENCE -->
+    <h3>🌐 Language Preference</h3>
+    <select class="input" data-chr-lang-select="1" aria-label="Select Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी (Hindi)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+    </select>
 
   </div>
 </div>
