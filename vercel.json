@@ -8,7 +8,7 @@
   },
   "routes": [
     {
-      "src": "/(_config|_auth_helper|config|token_helper|validation_helper)\\.php",
+      "src": "/(_config|_auth_helper|_dpdp_helper|config|token_helper|validation_helper)\\.php",
       "status": 404
     },
     {

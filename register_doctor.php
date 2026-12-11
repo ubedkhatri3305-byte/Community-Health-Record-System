@@ -1,7 +1,9 @@
 <?php
 require_once __DIR__ . '/_config.php';
 require_once 'validation_helper.php';
+require_once __DIR__ . '/_dpdp_helper.php';
 ensure_doctor_pic_schema($mysqli);
+ensure_dpdp_schema($mysqli);
 
 $error = "";
 $countryRules = get_country_phone_rules();
@@ -31,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $spec  = trim($_POST['specialization'] ?? '');
     $qualification = trim($_POST['qualification'] ?? '');
     $loc   = trim($_POST['location'] ?? '');
+    $dpdp_consent = !empty($_POST['dpdp_consent']) ? 1 : 0;
 
     $pwdErr = validate_strong_password($password);
     $phoneRes = validate_country_phone($country_code, $raw_phone);
@@ -41,6 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "❌ " . $pwdErr;
     } elseif (!$phoneRes['ok']) {
         $error = "❌ " . $phoneRes['error'];
+    } elseif (!$dpdp_consent) {
+        $error = "❌ Explicit consent under the DPDP Act 2023 is required.";
     } else {
         $phone = $phoneRes['formatted'];
         $pass  = password_hash($password, PASSWORD_DEFAULT);
@@ -59,8 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 /* INSERT DOCTOR INTO USERS */
                 $stmt = $mysqli->prepare("
                     INSERT INTO users
-                    (name, email, password, role, phone, specialization, location, hospital_id)
-                    VALUES (?, ?, ?, 'doctor', ?, ?, ?, ?)
+                    (name, email, password, role, phone, specialization, location, hospital_id, dpdp_consent, dpdp_consent_at, dpdp_consent_version)
+                    VALUES (?, ?, ?, 'doctor', ?, ?, ?, ?, 1, NOW(), '2023-v1')
                 ");
 
                 $stmt->bind_param(
@@ -177,6 +182,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!-- Hospital name (readonly) -->
 <input class="input" value="Hospital: <?= htmlspecialchars($hospitalData['name']) ?>" disabled>
+
+<div style="background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.22);border-radius:10px;padding:12px;margin:8px 0 12px 0;font-size:12.5px;line-height:1.5;">
+  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+    <input type="checkbox" name="dpdp_consent" value="1" required>
+    <span>I confirm explicit consent for doctor profile processing and compliance with the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">DPDP Act 2023 Privacy Notice</a>.</span>
+  </label>
+</div>
 
 <button class="btn" type="submit">Register Doctor</button>
 

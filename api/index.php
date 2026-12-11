@@ -41,6 +41,7 @@ $targetFile = $rootDir . '/' . $script;
 $blockedFiles = [
     '_config.php',
     '_auth_helper.php',
+    '_dpdp_helper.php',
     'config.php',
     'token_helper.php',
     'validation_helper.php',

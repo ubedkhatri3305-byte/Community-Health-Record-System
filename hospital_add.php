@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/_config.php';
 require_once 'validation_helper.php';
+require_once __DIR__ . '/_dpdp_helper.php';
+ensure_dpdp_schema($mysqli);
 
 $msg = "";
 $countryRules = get_country_phone_rules();
@@ -30,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $email   = trim($_POST['email']);
     $password= $_POST['password'];
+    $dpdp_consent = !empty($_POST['dpdp_consent']) ? 1 : 0;
 
     $pwdErr = validate_strong_password($password);
     $phoneRes = validate_country_phone($country_code, $raw_phone);
@@ -40,6 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg = $pwdErr;
     } elseif (!$phoneRes['ok']) {
         $msg = $phoneRes['error'];
+    } elseif (!$dpdp_consent) {
+        $msg = "Explicit consent under the DPDP Act 2023 is required to register.";
     } else {
         $phone = $phoneRes['formatted'];
 
@@ -57,8 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $stmt = $mysqli->prepare("
                 INSERT INTO hospitals
-                (type, name, address, phone, open_time, close_time, email, password, latitude, longitude)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (type, name, address, phone, open_time, close_time, email, password, latitude, longitude, dpdp_consent, dpdp_consent_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())
             ");
 
             $stmt->bind_param("ssssssssdd",
@@ -270,6 +275,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div id="miniMap"></div>
+</div>
+
+<div style="background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.22);border-radius:10px;padding:12px;margin:12px 0;font-size:12.5px;line-height:1.5;">
+  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+    <input type="checkbox" name="dpdp_consent" value="1" required>
+    <span>I confirm our organization will process patient data lawfully in accordance with the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">DPDP Act 2023 Privacy Notice</a> and give explicit consent for facility account registration.</span>
+  </label>
 </div>
 
 <button class="btn" style="margin-top:10px">Save</button>

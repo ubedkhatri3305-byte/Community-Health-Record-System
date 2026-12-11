@@ -91,6 +91,7 @@ $msg = isset($_GET['msg']) ? urldecode($_GET['msg']) : '';
             <a class="link" href="register.php" style="margin-top:0;">👤 New Patient? Create Account &rarr;</a>
             <a class="link" href="hospital_add.php" style="margin-top:0;">🏥 Register Hospital or Laboratory &rarr;</a>
             <a class="link" href="register_doctor.php" style="margin-top:0;">🩺 Affiliated Doctor? Register &rarr;</a>
+            <a class="link" href="privacy_dpdp.php" style="margin-top:0;">🛡️ Privacy Notice &amp; DPDP Act 2023 Rights &rarr;</a>
         </div>
     </div>
 </div>

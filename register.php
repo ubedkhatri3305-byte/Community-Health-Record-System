@@ -2,6 +2,8 @@
 // register.php
 require_once __DIR__ . '/_config.php';
 require_once 'validation_helper.php';
+require_once __DIR__ . '/_dpdp_helper.php';
+ensure_dpdp_schema($mysqli);
 
 // If already logged in
 if (isset($_SESSION['user_id'])) {
@@ -22,6 +24,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $country_code = trim($_POST['country_code'] ?? '+91');
     $raw_phone    = trim($_POST['phone'] ?? '');
     $address      = trim($_POST['address'] ?? '');
+    $dpdp_consent = !empty($_POST['dpdp_consent']) ? 1 : 0;
+    $is_minor     = !empty($_POST['is_minor']) ? 1 : 0;
+    $guardian_name = trim($_POST['guardian_name'] ?? '');
 
     $pwdErr = validate_strong_password($pass);
     $phoneRes = validate_country_phone($country_code, $raw_phone);
@@ -32,6 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = "❌ " . $pwdErr;
     } elseif (!$phoneRes['ok']) {
         $err = "❌ " . $phoneRes['error'];
+    } elseif (!$dpdp_consent) {
+        $err = "❌ Explicit consent under the DPDP Act 2023 is required to create your account.";
+    } elseif ($is_minor && $guardian_name === "") {
+        $err = "❌ Parent / lawful guardian name is required for a minor (DPDP Act 2023 Section 9).";
     } else {
         $phone = $phoneRes['formatted'];
 
@@ -51,21 +60,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $role = "patient";
 
             $stmt = $mysqli->prepare(
-                "INSERT INTO users (name, email, password, role, phone, address)
-                 VALUES (?, ?, ?, ?, ?, ?)"
+                "INSERT INTO users (name, email, password, role, phone, address, dpdp_consent, dpdp_consent_at, dpdp_consent_version, is_minor, guardian_name)
+                 VALUES (?, ?, ?, ?, ?, ?, 1, NOW(), '2023-v1', ?, ?)"
             );
 
             if (!$stmt) {
                 $err = "Database error: " . $mysqli->error;
             } else {
                 $stmt->bind_param(
-                    "ssssss",
+                    "ssssssis",
                     $name,
                     $email,
                     $password,
                     $role,
                     $phone,
-                    $address
+                    $address,
+                    $is_minor,
+                    $guardian_name
                 );
 
                 try {
@@ -138,6 +149,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Address</label>
         <textarea class="input" name="address" placeholder="City, State" rows="2"></textarea>
+
+        <div style="background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.22);border-radius:10px;padding:12px;margin:8px 0 12px 0;font-size:12.5px;line-height:1.5;">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin-bottom:8px;">
+            <input type="checkbox" name="is_minor" id="isMinorChk" value="1" onchange="document.getElementById('guardianWrap').style.display=this.checked?'block':'none';document.getElementById('guardianInput').required=this.checked;">
+            <span>Account holder is under 18 years of age (Minor — DPDP Act 2023 Section 9)</span>
+          </label>
+          <div id="guardianWrap" style="display:none;margin-bottom:8px;">
+            <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Parent / Lawful Guardian Full Name *</label>
+            <input class="input" type="text" name="guardian_name" id="guardianInput" placeholder="Guardian full name" style="margin-bottom:0;" />
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+            <input type="checkbox" name="dpdp_consent" value="1" required>
+            <span>I give free, specific, informed, and unconditional consent to process my personal and health data strictly for medical records, appointments, prescriptions, and lab reports under the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">DPDP Act 2023 Privacy Notice</a>.</span>
+          </label>
+        </div>
 
         <button class="btn" type="submit" style="margin-top:8px;">Complete Registration</button>
       </form>
