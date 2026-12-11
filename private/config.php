@@ -143,8 +143,14 @@ if (session_status() === PHP_SESSION_NONE) {
             http_response_code(500);
             exit('Service temporarily unavailable.');
         }
-        // Prevent issuing a duplicate flag-less PHPSESSID when using chr_sess
-        @ini_set('session.use_cookies', '0');
+        session_set_cookie_params([
+            'lifetime' => 604800,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
         session_set_save_handler(new ServerlessCookieSessionHandler($secret), true);
     } else {
         session_set_cookie_params([

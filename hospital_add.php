@@ -186,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input class="input" name="password" type="password" placeholder="Strong Password" data-strong-password="1" required>
 
 <!-- LIVE LOCATION -->
-<button type="button" class="btn" id="useLocationBtn">Ã°Å¸â€œÂ Use My Location</button>
+<button type="button" class="btn" id="useLocationBtn"> Use My Location</button>
 
 <label>Country</label>
 <select name="country" id="country" class="input" required >
@@ -216,10 +216,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="js-phone-hint" style="font-size:11.5px;color:var(--text-muted);margin-bottom:12px;"></div>
 </div>
 
-<!-- Ã°Å¸â€¢â€™ OPERATING HOURS (WORKING TIME) -->
+<!-- OPERATING HOURS (WORKING TIME) -->
 <div style="margin-top:14px;background:#f8fafc;padding:14px;border-radius:14px;border:1px solid #d5e8ef;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);">Ã°Å¸â€¢Â Operating Hours (Working Time)</label>
+        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);"> Operating Hours (Working Time)</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="quick-badge js-quick-hours" data-open="08:00" data-close="20:00">8 AM - 8 PM</span>
             <span class="quick-badge js-quick-hours" data-open="09:00" data-close="18:00">9 AM - 6 PM</span>
@@ -237,19 +237,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
     <small style="color:var(--text-muted);margin-top:8px;display:block;">
-        Ã°Å¸â€™Â¡ <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
+        <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
     </small>
 </div>
 
-<!-- Ã°Å¸â€œÂ GPS MAP COORDINATES & LIVE LOCATION -->
+<!--  GPS MAP COORDINATES & LIVE LOCATION -->
 <div class="coord-box">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div>
-            <strong style="color:var(--primary-dark);font-size:14px;">Ã°Å¸â€œÂ GPS Map Coordinates</strong>
+            <strong style="color:var(--primary-dark);font-size:14px;"> GPS Map Coordinates</strong>
             <div style="font-size:12px;color:var(--text-muted);">Enables patients to find you on the interactive map &amp; get accurate driving distance</div>
         </div>
         <button type="button" class="gps-btn" id="fetchGpsBtn">
-            ðŸŽ¯ Fetch Live GPS Location
+            Fetch Live GPS Location
         </button>
     </div>
 
@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div style="font-size:12px;color:var(--text-secondary);margin-top:10px;">
-        Ã°Å¸â€”ÂºÃ¯Â¸Â <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
+         <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
     </div>
 
     <div id="miniMap"></div>
@@ -275,9 +275,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <button class="btn" style="margin-top:10px">Save</button>
 
-<!-- Ã°Å¸â€â„¢ BACK BUTTON -->
+<!-- BACK BUTTON -->
 <button type="button" class="btn" id="backBtn" style="margin-top:10px;background:#6b7280;">
-Ã¢Â¬â€¦ Back
+Back
 </button>
 
 </form>
