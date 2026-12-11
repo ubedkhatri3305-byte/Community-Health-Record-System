@@ -5,9 +5,24 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
     exit;
 }
 
-// Ensure output buffering so cookies, headers, and redirects succeed cleanly
+// Ensure output buffering so cookies, headers, and redirects succeed cleanly,
+// and inject global EN/HI/GU language switcher on HTML pages.
 if (ob_get_level() === 0) {
-    ob_start();
+    ob_start(function (string $buffer): string {
+        if ($buffer !== '' && stripos($buffer, '</body>') !== false && stripos($buffer, 'chr-i18n.js') === false) {
+            foreach (headers_list() as $h) {
+                if (stripos($h, 'Content-Type:') === 0 && stripos($h, 'text/html') === false) {
+                    return $buffer;
+                }
+            }
+            $pos = strripos($buffer, '</body>');
+            if ($pos !== false) {
+                $tag = "\n<script src=\"assets/js/chr-i18n.js\" defer></script>\n";
+                $buffer = substr_replace($buffer, $tag . substr($buffer, $pos), $pos);
+            }
+        }
+        return $buffer;
+    });
 }
 
 // Security Headers (F7, F8, F9)
@@ -278,7 +293,24 @@ if (!$connected || $mysqli->connect_errno) {
     exit;
 }
 
+function chr_schema_flag_path(string $scope): string {
+    global $DB_HOST, $DB_NAME;
+    $sig = md5(($DB_HOST ?? '') . '|' . ($DB_NAME ?? '') . '|' . $scope);
+    return rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'chr_schema_v2_' . $sig . '.ok';
+}
+
+function chr_schema_is_ready(string $scope): bool {
+    return @is_file(chr_schema_flag_path($scope));
+}
+
+function chr_mark_schema_ready(string $scope): void {
+    @file_put_contents(chr_schema_flag_path($scope), '1');
+}
+
 function initialize_chr_tables($mysqli) {
+    if (chr_schema_is_ready('core_tables')) {
+        return;
+    }
     $tables = [
         "CREATE TABLE IF NOT EXISTS `users` (
           `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -481,6 +513,9 @@ function initialize_chr_tables($mysqli) {
                 } catch (Throwable $e) {}
             }
         }
+        if ($checkUsers && $checkPresc) {
+            chr_mark_schema_ready('core_tables');
+        }
     } catch (Throwable $e) {
         // Silently handle any initialization issue
     } finally {
@@ -500,13 +535,23 @@ $mysqli->set_charset("utf8mb4");
 
 function ensure_session_version_schema(mysqli $mysqli): void {
     static $checked = false;
-    if ($checked) return;
+    if ($checked || chr_schema_is_ready('session_version')) return;
     $checked = true;
+    $allOk = true;
     foreach (['users', 'hospitals'] as $tbl) {
         $c = @$mysqli->query("SHOW COLUMNS FROM `$tbl` LIKE 'session_version'");
-        if ($c && $c->num_rows === 0) {
-            @$mysqli->query("ALTER TABLE `$tbl` ADD COLUMN `session_version` INT NOT NULL DEFAULT 1");
+        if (!$c) {
+            $allOk = false;
+            continue;
         }
+        if ($c->num_rows === 0) {
+            if (!@$mysqli->query("ALTER TABLE `$tbl` ADD COLUMN `session_version` INT NOT NULL DEFAULT 1")) {
+                $allOk = false;
+            }
+        }
+    }
+    if ($allOk) {
+        chr_mark_schema_ready('session_version');
     }
 }
 

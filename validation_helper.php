@@ -5,7 +5,7 @@
 
 function ensure_doctor_pic_schema(mysqli $mysqli): void {
     static $checked = false;
-    if ($checked) return;
+    if ($checked || (function_exists('chr_schema_is_ready') && chr_schema_is_ready('doctor_pic_v1'))) return;
     $checked = true;
 
     $col = $mysqli->query("SHOW COLUMNS FROM doctor_profiles LIKE 'profile_pic'");
@@ -15,6 +15,9 @@ function ensure_doctor_pic_schema(mysqli $mysqli): void {
         if (stripos($row['Type'] ?? '', 'varchar') !== false) {
             @$mysqli->query("ALTER TABLE doctor_profiles MODIFY COLUMN profile_pic LONGTEXT NULL DEFAULT NULL");
         }
+    }
+    if (function_exists('chr_mark_schema_ready')) {
+        chr_mark_schema_ready('doctor_pic_v1');
     }
 }
 

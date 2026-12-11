@@ -210,7 +210,7 @@ $notices = [
 $t = $notices[$lang];
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= htmlspecialchars($lang) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -224,9 +224,9 @@ $t = $notices[$lang];
 <div class="topbar">
     <div class="brand">DPDP Act 2023 Compliance</div>
     <div>
-        <a href="?lang=en" style="<?= $lang === 'en' ? 'font-weight:800;' : '' ?>">English</a>
-        <a href="?lang=hi" style="<?= $lang === 'hi' ? 'font-weight:800;' : '' ?>">हिन्दी</a>
-        <a href="?lang=gu" style="<?= $lang === 'gu' ? 'font-weight:800;' : '' ?>">ગુજરાતી</a>
+        <a href="?lang=en" onclick="try{localStorage.setItem('chr_lang','en');}catch(e){}" style="<?= $lang === 'en' ? 'font-weight:800;' : '' ?>">English</a>
+        <a href="?lang=hi" onclick="try{localStorage.setItem('chr_lang','hi');}catch(e){}" style="<?= $lang === 'hi' ? 'font-weight:800;' : '' ?>">हिन्दी</a>
+        <a href="?lang=gu" onclick="try{localStorage.setItem('chr_lang','gu');}catch(e){}" style="<?= $lang === 'gu' ? 'font-weight:800;' : '' ?>">ગુજરાતી</a>
         <a href="<?= htmlspecialchars($dashboardUrl) ?>">⬅ Back</a>
     </div>
 </div>

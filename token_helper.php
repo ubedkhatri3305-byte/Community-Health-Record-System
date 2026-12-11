@@ -4,7 +4,7 @@
  */
 function ensure_token_schema(mysqli $mysqli): void {
     static $checked = false;
-    if ($checked) return;
+    if ($checked || (function_exists('chr_schema_is_ready') && chr_schema_is_ready('token_v1'))) return;
     $checked = true;
 
     $col1 = $mysqli->query("SHOW COLUMNS FROM appointments LIKE 'token_number'");
@@ -26,6 +26,9 @@ function ensure_token_schema(mysqli $mysqli): void {
             PRIMARY KEY (doctor_id, token_date)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
+    if (function_exists('chr_mark_schema_ready')) {
+        chr_mark_schema_ready('token_v1');
+    }
 }
 
 /**

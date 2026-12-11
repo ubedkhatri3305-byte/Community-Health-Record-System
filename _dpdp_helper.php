@@ -6,7 +6,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
 
 function ensure_dpdp_schema(mysqli $mysqli): void {
     static $checked = false;
-    if ($checked) return;
+    if ($checked || (function_exists('chr_schema_is_ready') && chr_schema_is_ready('dpdp_v1'))) return;
     $checked = true;
 
     $userCols = [
@@ -49,4 +49,7 @@ function ensure_dpdp_schema(mysqli $mysqli): void {
             `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
+    if (function_exists('chr_mark_schema_ready')) {
+        chr_mark_schema_ready('dpdp_v1');
+    }
 }
