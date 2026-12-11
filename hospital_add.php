@@ -237,7 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
     <small style="color:var(--text-muted);margin-top:8px;display:block;">
-        <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
+        💡 <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
     </small>
 </div>
 
@@ -248,8 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <strong style="color:var(--primary-dark);font-size:14px;"> GPS Map Coordinates</strong>
             <div style="font-size:12px;color:var(--text-muted);">Enables patients to find you on the interactive map &amp; get accurate driving distance</div>
         </div>
-        <button type="button" class="gps-btn" id="fetchGpsBtn">
-            Fetch Live GPS Location
+        <button type="button" class="gps-btn" id="fetchGpsBtn">🎯 Fetch Live GPS Location
         </button>
     </div>
 
@@ -267,7 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div style="font-size:12px;color:var(--text-secondary);margin-top:10px;">
-         <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
+         🗺️ <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
     </div>
 
     <div id="miniMap"></div>
@@ -277,7 +276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!-- BACK BUTTON -->
 <button type="button" class="btn" id="backBtn" style="margin-top:10px;background:#6b7280;">
-Back
+⬅ Back
 </button>
 
 </form>
