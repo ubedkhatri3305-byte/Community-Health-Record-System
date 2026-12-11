@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/private/config.php';
+require_once __DIR__ . '/api/_private/config.php';
 
 /* ðŸ”’ SECURITY */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'hospital') {

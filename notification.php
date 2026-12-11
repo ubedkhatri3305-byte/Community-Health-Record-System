@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/private/config.php';
+require_once __DIR__ . '/api/_private/config.php';
 ensure_logged_in();
 
 $user_id = (int)$_SESSION['user_id'];

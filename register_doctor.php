@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/private/config.php';
+require_once __DIR__ . '/api/_private/config.php';
 require_once 'validation_helper.php';
 ensure_doctor_pic_schema($mysqli);
 

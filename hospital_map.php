@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/private/config.php';
+require_once __DIR__ . '/api/_private/config.php';
 
 $hospital_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 

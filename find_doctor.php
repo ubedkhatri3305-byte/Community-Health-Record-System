@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/private/config.php';
+require_once __DIR__ . '/api/_private/config.php';
 
 $d = $_GET['disease'] ?? '';
 $l = $_GET['location'] ?? '';

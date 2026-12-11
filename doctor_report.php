@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/private/config.php';
+<?php require_once __DIR__ . '/api/_private/config.php';
 
 $doctor_id = $_GET['id'];
 
