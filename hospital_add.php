@@ -280,7 +280,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div style="background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.22);border-radius:10px;padding:12px;margin:12px 0;font-size:12.5px;line-height:1.5;">
   <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
     <input type="checkbox" name="dpdp_consent" value="1" required>
-    <span>I confirm our organization will process patient data lawfully in accordance with the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">DPDP Act 2023 Privacy Notice</a> and give explicit consent for facility account registration.</span>
+    <span>I confirm our organization will process patient data lawfully in accordance with the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">Privacy Policy</a> and give explicit consent for facility account registration.</span>
   </label>
 </div>
 

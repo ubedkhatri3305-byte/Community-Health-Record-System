@@ -7,7 +7,8 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
 
 // Ensure output buffering so cookies, headers, and redirects succeed cleanly,
 // and inject global EN/HI/GU language switcher on HTML pages.
-if (ob_get_level() === 0) {
+if (!defined('CHR_I18N_OB_STARTED')) {
+    define('CHR_I18N_OB_STARTED', true);
     ob_start(function (string $buffer): string {
         if ($buffer !== '' && stripos($buffer, '</body>') !== false && stripos($buffer, 'chr-i18n.js') === false) {
             foreach (headers_list() as $h) {
@@ -17,7 +18,7 @@ if (ob_get_level() === 0) {
             }
             $pos = strripos($buffer, '</body>');
             if ($pos !== false) {
-                $tag = "\n<script src=\"assets/js/chr-i18n.js?v=2\" defer></script>\n";
+                $tag = "\n<script src=\"assets/js/chr-i18n.js?v=3\" defer></script>\n";
                 $buffer = substr_replace($buffer, $tag . substr($buffer, $pos), $pos);
             }
         }

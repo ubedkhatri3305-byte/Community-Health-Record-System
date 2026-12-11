@@ -98,7 +98,7 @@ $result = $stmt->get_result();
         <a href="register_doctor.php">➕ Add Doctor</a>
         <a href="hospital_map.php?id=<?= $hospital_id ?>">🗺️ Map View</a>
         <a href="edit_hospital_profile.php">✏️ Edit Profile</a>
-        <a href="privacy_dpdp.php">🛡️ Privacy &amp; DPDP Rights</a>
+        <a href="privacy_dpdp.php">🛡️ Privacy Policy</a>
         <a href="delete_account.php" style="color:#b91c1c;">🗑️ Delete Account</a>
         <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
     </nav>

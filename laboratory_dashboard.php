@@ -266,7 +266,7 @@ $lab_reports = $stmt_reports->get_result();
     <nav class="sidebar-nav">
         <a href="notification.php">🔔 Notifications</a>
         <a href="edit_hospital_profile.php">⚙️ Settings</a>
-        <a href="privacy_dpdp.php">🛡️ Privacy &amp; DPDP Rights</a>
+        <a href="privacy_dpdp.php">🛡️ Privacy Policy</a>
         <a href="delete_account.php" style="color:#b91c1c;">🗑️ Delete Account</a>
         <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
     </nav>

@@ -33,7 +33,7 @@ $hospitals = $mysqli->query("
     <span style="margin-right:12px;">
       <?=htmlspecialchars($admin['name'])?>
     </span>
-    <a href="privacy_dpdp.php" style="margin-right:10px;">🛡️ Privacy</a>
+    <a href="privacy_dpdp.php" style="margin-right:10px;">🛡️ Privacy Policy</a>
     <a href="delete_account.php" style="margin-right:10px;color:#b91c1c;">🗑️ Delete Account</a>
     <a href="logout.php">Logout</a>
   </div>

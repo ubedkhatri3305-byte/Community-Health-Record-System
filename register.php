@@ -161,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
           <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
             <input type="checkbox" name="dpdp_consent" value="1" required>
-            <span>I give free, specific, informed, and unconditional consent to process my personal and health data strictly for medical records, appointments, prescriptions, and lab reports under the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">DPDP Act 2023 Privacy Notice</a>.</span>
+            <span>I give free, specific, informed, and unconditional consent to process my personal and health data strictly for medical records, appointments, prescriptions, and lab reports under the <a href="privacy_dpdp.php" target="_blank" style="color:var(--primary);font-weight:600;">Privacy Policy</a>.</span>
           </label>
         </div>
 

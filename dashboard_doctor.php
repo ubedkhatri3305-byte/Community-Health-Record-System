@@ -122,6 +122,37 @@ while ($r = $cal_res->fetch_assoc()) {
   font-family: inherit;
 }
 
+.fc table {
+  display: table !important;
+  margin-top: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 768px) {
+  #calendar-wrap {
+    padding: 12px 10px;
+    overflow-x: auto;
+  }
+  #calendar {
+    min-height: 420px;
+    min-width: 310px;
+  }
+  .fc .fc-daygrid-day {
+    min-height: 54px !important;
+  }
+  .fc .fc-daygrid-day-number {
+    font-size: 0.78rem;
+    padding: 3px 5px;
+  }
+  .fc-daygrid-event {
+    font-size: 0.68rem;
+    padding: 2px 4px;
+  }
+}
+
 /* Header & Toolbar */
 .fc .fc-toolbar.fc-header-toolbar {
   margin-bottom: 20px;
@@ -332,7 +363,7 @@ while ($r = $cal_res->fetch_assoc()) {
     <a href="doctor_reports.php">📋 Reports</a>
     <a href="notification.php">🔔 Notifications</a>
     <a href="edit_doctor_profile.php">✏️ Edit Profile</a>
-    <a href="privacy_dpdp.php">🛡️ Privacy &amp; DPDP Rights</a>
+    <a href="privacy_dpdp.php">🛡️ Privacy Policy</a>
     <a href="delete_account.php" style="color:#b91c1c;">🗑️ Delete Account</a>
     <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
   </nav>
