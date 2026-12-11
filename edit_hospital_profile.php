@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/api/_private/config.php';
+require_once __DIR__ . '/_config.php';
 
 /* ðŸ”’ SECURITY: Allow both hospital and laboratory roles */
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['hospital', 'laboratory'])) {

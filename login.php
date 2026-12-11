@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/api/_private/config.php';
-require_once __DIR__ . '/api/_private/auth_helper.php';
+require_once __DIR__ . '/_config.php';
+require_once __DIR__ . '/_auth_helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     chr_verify_csrf();

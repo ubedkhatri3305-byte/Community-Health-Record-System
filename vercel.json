@@ -8,16 +8,12 @@
   },
   "routes": [
     {
-      "src": "/api/_private/(.*)",
-      "dest": "/api/index.php"
+      "src": "/(_config|_auth_helper|config|token_helper|validation_helper)\\.php",
+      "status": 404
     },
     {
-      "src": "/private/(.*)",
-      "dest": "/api/index.php"
-    },
-    {
-      "src": "/config\\.php",
-      "dest": "/api/index.php"
+      "src": "/(private|api/_private)/(.*)",
+      "status": 404
     },
     {
       "src": "/manifest\\.json",

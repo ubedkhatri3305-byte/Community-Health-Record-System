@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/api/_private/config.php';
-require_once __DIR__ . '/api/_private/auth_helper.php';
+require_once __DIR__ . '/_config.php';
+require_once __DIR__ . '/_auth_helper.php';
 
 /* IF ALREADY LOGGED IN */
 if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {

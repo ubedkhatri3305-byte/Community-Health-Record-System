@@ -39,7 +39,11 @@ $targetFile = $rootDir . '/' . $script;
 
 // Prevent direct execution of internal config, dumps, or build files
 $blockedFiles = [
+    '_config.php',
+    '_auth_helper.php',
     'config.php',
+    'token_helper.php',
+    'validation_helper.php',
     'database.sql',
     'Dockerfile',
     'docker-entrypoint.sh',

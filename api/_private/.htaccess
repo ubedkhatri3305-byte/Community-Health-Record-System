@@ -1,2 +1,0 @@
-# Deny all direct HTTP access to private bootstrap files
-Require all denied

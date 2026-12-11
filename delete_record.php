@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/api/_private/config.php';
+require_once __DIR__ . '/_config.php';
 ensure_logged_in();
 require 'notify.php';
 
