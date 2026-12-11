@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 require_once 'validation_helper.php';
 ensure_logged_in();
 ensure_role('doctor');
@@ -14,7 +14,7 @@ $error = "";
 
 /* ================= SUCCESS MESSAGE ================= */
 if (isset($_GET['success'])) {
-    $msg = "✅ Profile updated successfully";
+    $msg = "âœ… Profile updated successfully";
 }
 
 /* ================= GET PROFILE ================= */
@@ -89,12 +89,12 @@ if (isset($_POST['update_profile'])) {
             $stmt2->execute();
         }
 
-        /* 🔥 REDIRECT (IMPORTANT) */
+        /* ðŸ”¥ REDIRECT (IMPORTANT) */
         header("Location: edit_doctor_profile.php?success=1");
         exit;
 
     } catch (Exception $e) {
-        $error = "❌ " . $e->getMessage();
+        $error = "âŒ " . $e->getMessage();
     }
 }
 
@@ -130,10 +130,10 @@ if (isset($_POST['change_password'])) {
         $stmt->bind_param("si", $hash, $doctor['id']);
         $stmt->execute();
 
-        $msg = "✅ Password updated";
+        $msg = "âœ… Password updated";
 
     } catch (Exception $e) {
-        $error = "❌ " . $e->getMessage();
+        $error = "âŒ " . $e->getMessage();
     }
 }
 ?>
@@ -152,7 +152,7 @@ if (isset($_POST['change_password'])) {
 <div class="container">
 
 <div class="topbar">
-  <h3>👨‍⚕️ Doctor Profile</h3>
+  <h3>ðŸ‘¨â€âš•ï¸ Doctor Profile</h3>
   <div>
     <a href="dashboard_doctor.php">Dashboard</a> |
     <a href="logout.php">Logout</a>

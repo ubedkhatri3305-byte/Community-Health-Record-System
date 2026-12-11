@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 $user = current_user($mysqli);
 
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Upload file
     if (!empty($_FILES['report']['name'])) {
         if (!is_allowed_upload_extension($_FILES['report']['name'])) {
-            $error = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
+            $error = "âŒ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
         } else {
             $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['report']['name']));
             $file_path = "uploads/" . $safe_name;

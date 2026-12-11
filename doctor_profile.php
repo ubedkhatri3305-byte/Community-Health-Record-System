@@ -1,6 +1,6 @@
 <?php
 //session_start();
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 
 $doctor_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
@@ -9,7 +9,7 @@ if (!$doctor_id) {
     exit;
 }
 
-/* 🔥 FETCH DOCTOR DETAILS */
+/* ðŸ”¥ FETCH DOCTOR DETAILS */
 $stmt = $mysqli->prepare("
     SELECT u.*, dp.qualification, dp.specialization as profile_spec, dp.address as profile_addr
     FROM users u
@@ -25,7 +25,7 @@ if (!$doctor) {
     exit;
 }
 
-/* 🔥 CHECK TODAY AVAILABILITY */
+/* ðŸ”¥ CHECK TODAY AVAILABILITY */
 $today = date("Y-m-d");
 
 $stmt2 = $mysqli->prepare("SELECT * FROM doctor_leaves WHERE doctor_id=? AND leave_date=?");
@@ -33,9 +33,9 @@ $stmt2->bind_param("is", $doctor_id, $today);
 $stmt2->execute();
 $leave = $stmt2->get_result()->fetch_assoc();
 
-$is_available = $leave ? "❌ On Leave" : "✅ Available";
+$is_available = $leave ? "âŒ On Leave" : "âœ… Available";
 
-/* 🔥 MONTHLY LEAVE RECORD */
+/* ðŸ”¥ MONTHLY LEAVE RECORD */
 $stmt3 = $mysqli->prepare("
 SELECT DATE_FORMAT(leave_date, '%M') as month, COUNT(*) as total
 FROM doctor_leaves
@@ -77,27 +77,27 @@ while ($row = $res->fetch_assoc()) {
 <div class="topbar">
     <div class="brand">Doctor Details</div>
     <div>
-        <a href="javascript:history.back()">⬅ Back</a>
+        <a href="javascript:history.back()">â¬… Back</a>
     </div>
 </div>
 
 <div class="card" style="margin-top:20px;">
-<h2>👨‍⚕️ <?= htmlspecialchars($doctor['name'] ?? '') ?></h2>
+<h2>ðŸ‘¨â€âš•ï¸ <?= htmlspecialchars($doctor['name'] ?? '') ?></h2>
 <?php if(!empty($doctor['phone'])): ?>
-<p><b>📞 Phone:</b> <?= htmlspecialchars($doctor['phone']) ?></p>
+<p><b>ðŸ“ž Phone:</b> <?= htmlspecialchars($doctor['phone']) ?></p>
 <?php endif; ?>
-<p><b>🩺 Specialization:</b> <?= htmlspecialchars($doctor['specialization'] ?: ($doctor['profile_spec'] ?: 'General Practice')) ?></p>
+<p><b>ðŸ©º Specialization:</b> <?= htmlspecialchars($doctor['specialization'] ?: ($doctor['profile_spec'] ?: 'General Practice')) ?></p>
 <?php if(!empty($doctor['qualification'])): ?>
-<p><b>🎓 Qualification:</b> <?= htmlspecialchars($doctor['qualification']) ?></p>
+<p><b>ðŸŽ“ Qualification:</b> <?= htmlspecialchars($doctor['qualification']) ?></p>
 <?php endif; ?>
 
 <p class="status">Availability: <?= $is_available ?></p>
 
-<a href="appointments.php?doctor=<?= (int)$doctor['id'] ?>" class="btn" style="display:inline-block;margin-top:12px;">📅 Book Appointment</a>
+<a href="appointments.php?doctor=<?= (int)$doctor['id'] ?>" class="btn" style="display:inline-block;margin-top:12px;">ðŸ“… Book Appointment</a>
 </div>
 
 <div class="card" style="margin-top:16px;">
-<h3 style="margin-bottom:12px;">📊 Monthly Leave Record</h3>
+<h3 style="margin-bottom:12px;">ðŸ“Š Monthly Leave Record</h3>
 <canvas id="chart"></canvas>
 </div>
 

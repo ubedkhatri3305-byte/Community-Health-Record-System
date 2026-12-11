@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 
 $report_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;

@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('doctor');
@@ -44,7 +44,7 @@ try {
         $stmt->bind_param("ssii", $new_date, $new_time, $id, $doctor_id);
         $stmt->execute();
 
-        $msg = "🔄 Your appointment has been rescheduled to $new_date by your doctor.";
+        $msg = "ðŸ”„ Your appointment has been rescheduled to $new_date by your doctor.";
 
 /* ================= HANDLE ACCEPT / REJECT ================= */
 } elseif (in_array($status, ['accepted', 'rejected'])) {
@@ -82,7 +82,7 @@ try {
         $stmt->bind_param("iii", $token_number, $id, $doctor_id);
         $stmt->execute();
 
-        $msg = "✅ Your appointment on $effective_date has been accepted! Your Token Number is #$token_number. You will be notified ~15 minutes before your turn.";
+        $msg = "âœ… Your appointment on $effective_date has been accepted! Your Token Number is #$token_number. You will be notified ~15 minutes before your turn.";
     } else {
         $stmt = $mysqli->prepare("
             UPDATE appointments 
@@ -94,7 +94,7 @@ try {
         $stmt->bind_param("ii", $id, $doctor_id);
         $stmt->execute();
 
-        $msg = "❌ Your appointment has been rejected by your doctor.";
+        $msg = "âŒ Your appointment has been rejected by your doctor.";
     }
 
 } else {

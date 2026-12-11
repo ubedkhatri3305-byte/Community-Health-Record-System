@@ -3,10 +3,18 @@
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.2",
-      "includeFiles": "*.php"
+      "includeFiles": "{*.php,private/*.php}"
     }
   },
   "routes": [
+    {
+      "src": "/private/(.*)",
+      "dest": "/api/index.php"
+    },
+    {
+      "src": "/config\\.php",
+      "dest": "/api/index.php"
+    },
     {
       "src": "/assets/(.*)",
       "dest": "/assets/$1"

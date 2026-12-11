@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 $user = current_user($mysqli);
 ?>
@@ -12,7 +12,7 @@ $user = current_user($mysqli);
 
 <link rel="stylesheet" href="assets/css/styles.css">
 
-<!-- 🗺️ Leaflet CSS & JS (Free, OpenStreetMap) -->
+<!-- ðŸ—ºï¸ Leaflet CSS & JS (Free, OpenStreetMap) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
@@ -233,9 +233,9 @@ $user = current_user($mysqli);
 <div class="topbar">
   <div class="brand">CHR</div>
   <div>
-    <a href="dashboard_patient.php">⬅ Patient Dashboard</a>
-    <a href="appointments.php">📅 Doctor Appointments</a>
-    <a href="lab_booking.php">🧪 Lab Test Booking</a>
+    <a href="dashboard_patient.php">â¬… Patient Dashboard</a>
+    <a href="appointments.php">ðŸ“… Doctor Appointments</a>
+    <a href="lab_booking.php">ðŸ§ª Lab Test Booking</a>
     <a href="logout.php">Logout</a>
   </div>
 </div>
@@ -243,12 +243,12 @@ $user = current_user($mysqli);
 <!-- PAGE HEADER -->
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
   <div>
-    <h2 style="text-align:left;margin-bottom:4px;color:var(--primary-dark);">🗺️ Healthcare Facilities Map</h2>
+    <h2 style="text-align:left;margin-bottom:4px;color:var(--primary-dark);">ðŸ—ºï¸ Healthcare Facilities Map</h2>
     <p style="color:var(--text-secondary);font-size:14px;">Locate both nearby <b>Hospitals</b> and <b>Diagnostic Laboratories</b> with live status and directions.</p>
   </div>
   
   <div class="search-input-wrap">
-    <span class="search-icon">🔍</span>
+    <span class="search-icon">ðŸ”</span>
     <input type="text" id="searchInput" placeholder="Search by name, city, or type..." class="input" oninput="applyFilters()">
   </div>
 </div>
@@ -256,24 +256,24 @@ $user = current_user($mysqli);
 <!-- CATEGORY TABS -->
 <div class="facility-filter-tabs">
   <button class="filter-tab-btn active-all" id="tab-all" onclick="setFacilityType('all')">
-    🌐 All Facilities (<span id="countAll">0</span>)
+    ðŸŒ All Facilities (<span id="countAll">0</span>)
   </button>
   <button class="filter-tab-btn" id="tab-hospital" onclick="setFacilityType('hospital')">
-    🏥 Hospitals (<span id="countHospitals">0</span>)
+    ðŸ¥ Hospitals (<span id="countHospitals">0</span>)
   </button>
   <button class="filter-tab-btn" id="tab-lab" onclick="setFacilityType('laboratory')">
-    🧪 Laboratories (<span id="countLabs">0</span>)
+    ðŸ§ª Laboratories (<span id="countLabs">0</span>)
   </button>
 </div>
 
 <!-- STATUS BAR -->
 <div class="map-status-bar">
   <div id="locationStatus" style="font-size:13px;display:flex;align-items:center;gap:6px;color:var(--text-secondary);">
-    <span>📡</span> <span>Detecting your live GPS position...</span>
+    <span>ðŸ“¡</span> <span>Detecting your live GPS position...</span>
   </div>
   <div>
     <button onclick="requestUserLocation()" class="btn" style="width:auto;padding:6px 14px;font-size:12px;background:#2563eb;border-radius:6px;box-shadow:none;">
-      🎯 Refetch My Location
+      ðŸŽ¯ Refetch My Location
     </button>
   </div>
 </div>
@@ -286,7 +286,7 @@ $user = current_user($mysqli);
 <!-- HOSPITALS LIST HEADING -->
 <div style="margin-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
   <h3 class="header-title" style="margin:0;">
-    📍 Directory Results (<span id="facilityCount">0</span>)
+    ðŸ“ Directory Results (<span id="facilityCount">0</span>)
   </h3>
   <small style="color:var(--text-muted);">Showing facility details &bull; Click card to zoom on map</small>
 </div>
@@ -326,10 +326,10 @@ function initLeafletMap() {
 
 function requestUserLocation() {
   const statusEl = document.getElementById('locationStatus');
-  statusEl.innerHTML = '<span>📡</span> <span>Locating your current GPS position...</span>';
+  statusEl.innerHTML = '<span>ðŸ“¡</span> <span>Locating your current GPS position...</span>';
 
   if (!navigator.geolocation) {
-    statusEl.innerHTML = '<span>ℹ️</span> <span>GPS disabled or unsupported. Showing regional centers.</span>';
+    statusEl.innerHTML = '<span>â„¹ï¸</span> <span>GPS disabled or unsupported. Showing regional centers.</span>';
     loadFacilities(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng);
     return;
   }
@@ -341,7 +341,7 @@ function requestUserLocation() {
         lng: pos.coords.longitude
       };
 
-      statusEl.innerHTML = '<span>📍</span> <span style="color:#059669;font-weight:600;">Live GPS location active</span>';
+      statusEl.innerHTML = '<span>ðŸ“</span> <span style="color:#059669;font-weight:600;">Live GPS location active</span>';
 
       const userIcon = L.divIcon({
         className: 'user-pin-wrapper',
@@ -354,14 +354,14 @@ function requestUserLocation() {
         userMarker.setLatLng([userLocation.lat, userLocation.lng]);
       } else {
         userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map);
-        userMarker.bindPopup('<b>📍 You are here</b>');
+        userMarker.bindPopup('<b>ðŸ“ You are here</b>');
       }
 
       map.setView([userLocation.lat, userLocation.lng], 13);
       loadFacilities(userLocation.lat, userLocation.lng);
     },
     function(err) {
-      statusEl.innerHTML = '<span>ℹ️</span> <span>Location permission disabled. Showing all facilities.</span>';
+      statusEl.innerHTML = '<span>â„¹ï¸</span> <span>Location permission disabled. Showing all facilities.</span>';
       loadFacilities(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng);
     },
     { timeout: 8000, enableHighAccuracy: true }
@@ -438,21 +438,21 @@ function applyFilters() {
 }
 
 function checkFacilityIsOpenClient(openTime, closeTime) {
-  if (!openTime || !closeTime) return { isOpen: true, label: '🟢 Open Now' };
+  if (!openTime || !closeTime) return { isOpen: true, label: 'ðŸŸ¢ Open Now' };
   
   const oClean = openTime.slice(0, 5);
   const cClean = closeTime.slice(0, 5);
   
   // 24 hours round-the-clock facility
   if (oClean === cClean || (oClean === '00:00' && cClean === '00:00')) {
-    return { isOpen: true, label: '🟢 24/7 Open' };
+    return { isOpen: true, label: 'ðŸŸ¢ 24/7 Open' };
   }
 
   const [oH, oM] = oClean.split(':').map(Number);
   const [cH, cM] = cClean.split(':').map(Number);
 
   if (isNaN(oH) || isNaN(cH)) {
-    return { isOpen: true, label: '🟢 Open Now' };
+    return { isOpen: true, label: 'ðŸŸ¢ Open Now' };
   }
 
   const now = new Date();
@@ -470,7 +470,7 @@ function checkFacilityIsOpenClient(openTime, closeTime) {
 
   return {
     isOpen: isOpen,
-    label: isOpen ? '🟢 Open Now' : '🔴 Closed'
+    label: isOpen ? 'ðŸŸ¢ Open Now' : 'ðŸ”´ Closed'
   };
 }
 
@@ -495,15 +495,15 @@ function renderMapMarkers(facilities) {
 
     const isLab = (f.type || 'hospital') === 'laboratory';
     const pinColor = isLab ? '#7c3aed' : '#2563eb';
-    const pinIcon = isLab ? '🧪' : '🏥';
+    const pinIcon = isLab ? 'ðŸ§ª' : 'ðŸ¥';
     const typeTitle = isLab ? 'Diagnostic Laboratory' : 'Hospital';
     const typeBadge = isLab 
-      ? '<span class="badge-type-lab">🧪 Laboratory</span>' 
-      : '<span class="badge-type-hospital">🏥 Hospital</span>';
+      ? '<span class="badge-type-lab">ðŸ§ª Laboratory</span>' 
+      : '<span class="badge-type-hospital">ðŸ¥ Hospital</span>';
 
     const actionBtn = isLab
-      ? `<a href="lab_booking.php" style="background:#7c3aed;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">🧪 Book Lab Test</a>`
-      : `<a href="appointments.php" style="background:#2563eb;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">📅 Book Doctor</a>`;
+      ? `<a href="lab_booking.php" style="background:#7c3aed;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">ðŸ§ª Book Lab Test</a>`
+      : `<a href="appointments.php" style="background:#2563eb;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">ðŸ“… Book Doctor</a>`;
 
     const pinMarker = L.divIcon({
       className: 'facility-marker-pin',
@@ -515,11 +515,11 @@ function renderMapMarkers(facilities) {
 
     const marker = L.marker([lat, lng], { icon: pinMarker }).addTo(map);
 
-    const distHtml = f.distance !== null ? `<span class="badge-distance" style="margin-left:4px;">📍 ${f.distance} km away</span>` : '';
+    const distHtml = f.distance !== null ? `<span class="badge-distance" style="margin-left:4px;">ðŸ“ ${f.distance} km away</span>` : '';
     const statusInfo = checkFacilityIsOpenClient(f.open_time, f.close_time);
     const statusHtml = statusInfo.isOpen 
       ? `<span class="badge-open">${statusInfo.label}</span>` 
-      : `<span class="badge-closed">🔴 Closed</span>`;
+      : `<span class="badge-closed">ðŸ”´ Closed</span>`;
 
     marker.bindPopup(`
       <div style="font-family:inherit;min-width:220px;padding:4px;">
@@ -528,14 +528,14 @@ function renderMapMarkers(facilities) {
           ${statusHtml}
         </div>
         <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:4px;">${pinIcon} ${escapeHtml(f.name)}</div>
-        <div style="font-size:12px;color:#475569;margin-bottom:4px;">📍 ${escapeHtml(f.address || f.city || '')}</div>
+        <div style="font-size:12px;color:#475569;margin-bottom:4px;">ðŸ“ ${escapeHtml(f.address || f.city || '')}</div>
         <div style="font-size:12px;color:#64748b;margin-bottom:8px;">
-          🕐 ${escapeHtml(f.open_time ? f.open_time.slice(0,5) : '08:00')} &ndash; ${escapeHtml(f.close_time ? f.close_time.slice(0,5) : '20:00')} ${distHtml}
+          ðŸ• ${escapeHtml(f.open_time ? f.open_time.slice(0,5) : '08:00')} &ndash; ${escapeHtml(f.close_time ? f.close_time.slice(0,5) : '20:00')} ${distHtml}
         </div>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
           ${actionBtn}
-          <a href="hospital_map.php?id=${f.id}" style="background:#0d9488;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">📍 Details</a>
-          <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" style="background:#059669;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">🗺️ Directions</a>
+          <a href="hospital_map.php?id=${f.id}" style="background:#0d9488;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">ðŸ“ Details</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" style="background:#059669;color:#fff;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:600;text-decoration:none;">ðŸ—ºï¸ Directions</a>
         </div>
       </div>
     `);
@@ -564,22 +564,22 @@ function renderFacilityCards(facilities) {
     const lng = parseFloat(f.longitude);
     const isLab = (f.type || 'hospital') === 'laboratory';
     const cardClass = isLab ? 'card-lab' : 'card-hospital';
-    const icon = isLab ? '🧪' : '🏥';
+    const icon = isLab ? 'ðŸ§ª' : 'ðŸ¥';
 
     const typeBadge = isLab 
-      ? '<span class="badge-type-lab">🧪 Diagnostic Laboratory</span>' 
-      : '<span class="badge-type-hospital">🏥 Hospital</span>';
+      ? '<span class="badge-type-lab">ðŸ§ª Diagnostic Laboratory</span>' 
+      : '<span class="badge-type-hospital">ðŸ¥ Hospital</span>';
 
-    const distBadge = f.distance !== null ? `<span class="badge-distance">📍 ${f.distance} km</span>` : '';
+    const distBadge = f.distance !== null ? `<span class="badge-distance">ðŸ“ ${f.distance} km</span>` : '';
     const statusInfo = checkFacilityIsOpenClient(f.open_time, f.close_time);
     const openBadge = statusInfo.isOpen 
       ? `<span class="badge-open">${statusInfo.label}</span>` 
-      : `<span class="badge-closed">🔴 Closed</span>`;
+      : `<span class="badge-closed">ðŸ”´ Closed</span>`;
     const hours = (f.open_time && f.close_time) ? `${f.open_time.slice(0,5)} &ndash; ${f.close_time.slice(0,5)}` : '08:00 &ndash; 20:00';
 
     const primaryAction = isLab
-      ? `<a href="lab_booking.php" class="btn" style="flex:1;min-width:100px;padding:6px 10px;font-size:12px;background:#7c3aed;color:#fff;border-radius:6px;box-shadow:none;text-decoration:none;">🧪 Book Lab Test</a>`
-      : `<a href="appointments.php" class="btn" style="flex:1;min-width:100px;padding:6px 10px;font-size:12px;background:#2563eb;color:#fff;border-radius:6px;box-shadow:none;text-decoration:none;">📅 Book Doctor</a>`;
+      ? `<a href="lab_booking.php" class="btn" style="flex:1;min-width:100px;padding:6px 10px;font-size:12px;background:#7c3aed;color:#fff;border-radius:6px;box-shadow:none;text-decoration:none;">ðŸ§ª Book Lab Test</a>`
+      : `<a href="appointments.php" class="btn" style="flex:1;min-width:100px;padding:6px 10px;font-size:12px;background:#2563eb;color:#fff;border-radius:6px;box-shadow:none;text-decoration:none;">ðŸ“… Book Doctor</a>`;
 
     html += `
       <div class="hospital-card ${cardClass}" onclick="focusFacility(${f.id}, ${lat}, ${lng})">
@@ -595,29 +595,29 @@ function renderFacilityCards(facilities) {
 
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
             ${distBadge}
-            ${f.city ? `<span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:6px;font-weight:600;">🏙️ ${escapeHtml(f.city)}</span>` : ''}
+            ${f.city ? `<span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:6px;font-weight:600;">ðŸ™ï¸ ${escapeHtml(f.city)}</span>` : ''}
           </div>
 
           <p style="font-size:13px;color:#475569;margin:0 0 6px 0;line-height:1.4;">
-            📍 ${escapeHtml(f.address || 'Address not listed')}
+            ðŸ“ ${escapeHtml(f.address || 'Address not listed')}
           </p>
 
           <p style="font-size:12px;color:var(--text-muted);margin:0 0 14px 0;">
-            🕐 Timings: ${hours}
+            ðŸ• Timings: ${hours}
           </p>
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #f1f5f9;padding-top:12px;" onclick="event.stopPropagation()">
           <button onclick="focusFacility(${f.id}, ${lat}, ${lng})" class="btn" style="flex:1;min-width:85px;padding:6px 10px;font-size:12px;background:#0f172a;color:#fff;border-radius:6px;box-shadow:none;">
-            🎯 On Map
+            ðŸŽ¯ On Map
           </button>
           ${primaryAction}
           <a href="hospital_map.php?id=${f.id}" class="btn" style="padding:6px 10px;font-size:12px;background:#0d9488;color:#fff;border-radius:6px;box-shadow:none;text-decoration:none;" title="View Details">
-            📍 Details
+            ðŸ“ Details
           </a>
           ${f.phone ? `
             <a href="tel:${escapeHtml(f.phone)}" class="btn btn-gray" style="padding:6px 10px;font-size:12px;border-radius:6px;text-decoration:none;" title="Call Facility">
-              📞
+              ðŸ“ž
             </a>
           ` : ''}
         </div>

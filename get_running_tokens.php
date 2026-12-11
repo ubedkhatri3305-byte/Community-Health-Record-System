@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('patient');

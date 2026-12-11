@@ -1,4 +1,10 @@
 <?php
+// Defense in depth: fail closed if accessed directly via HTTP
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(404);
+    exit;
+}
+
 // Ensure output buffering so cookies, headers, and redirects succeed cleanly
 if (ob_get_level() === 0) {
     ob_start();
@@ -25,7 +31,10 @@ if (!class_exists('ServerlessCookieSessionHandler')) {
         private string $secret;
         private string $cookieName;
 
-        public function __construct(string $secret = 'chr_secure_vault_sign_key_9831', string $cookieName = 'chr_sess') {
+        public function __construct(string $secret, string $cookieName = 'chr_sess') {
+            if ($secret === '') {
+                throw new \InvalidArgumentException('Session secret must not be empty.');
+            }
             $this->secret = $secret;
             $this->cookieName = $cookieName;
         }
@@ -95,7 +104,12 @@ if (!class_exists('ServerlessCookieSessionHandler')) {
 
 if (session_status() === PHP_SESSION_NONE) {
     if ($is_serverless) {
-        $secret = getenv('SESSION_SECRET') ?: 'chr_secure_vault_sign_key_9831';
+        $secret = getenv('SESSION_SECRET');
+        if ($secret === false || trim($secret) === '') {
+            error_log('CRITICAL: SESSION_SECRET environment variable is not set.');
+            http_response_code(500);
+            exit('Service temporarily unavailable.');
+        }
         session_set_save_handler(new ServerlessCookieSessionHandler($secret), true);
     }
     session_start();
@@ -174,10 +188,9 @@ if (!$connected && ($DB_HOST === 'localhost' || $DB_HOST === '127.0.0.1')) {
 }
 
 if (!$connected || $mysqli->connect_errno) {
-    $has_custom_host = ($DB_HOST !== 'localhost' && $DB_HOST !== '127.0.0.1');
-    $has_pass = !empty($DB_PASS);
-    
-    // Don't emit 500 on health check requests so initial cloud deployments can stabilize
+    $errRef = bin2hex(random_bytes(4));
+    error_log("CHR DB connection failure [ref=$errRef] host=$DB_HOST user=$DB_USER err=" . ($conn_error ?: $mysqli->connect_error));
+
     $is_health = (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], 'health') !== false) ||
                  (isset($_SERVER['HTTP_USER_AGENT']) && stripos($_SERVER['HTTP_USER_AGENT'], 'health') !== false);
 
@@ -188,43 +201,19 @@ if (!$connected || $mysqli->connect_errno) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>CHR - Database Status & Setup</title>
+        <title>CHR - Service Unavailable</title>
         <link rel="icon" type="image/png" href="assets/images/logo.png">
         <link rel="stylesheet" href="assets/css/styles.css">
     </head>
-    <body class="center" style="min-height:100vh;background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%);color:#f8fafc;padding:20px 0;">
-        <div class="card" style="max-width:620px;width:92%;margin:auto;padding:32px;background:#ffffff;color:#1e293b;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <body class="center" style="min-height:100vh;padding:20px 0;">
+        <div class="card" style="max-width:480px;width:92%;margin:auto;padding:32px;text-align:center;">
             <div class="logo">
                 <img src="assets/images/logo.png" alt="Community Health Record System Logo">
             </div>
-            <h2 style="color:#1e3a8a;margin-bottom:6px;">Database Connection Status</h2>
-            
-            <?php if (!$has_custom_host): ?>
-            <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:16px;margin:16px 0;color:#92400e;">
-                <strong>⚠️ Local Database Initializing or Connecting...</strong><br>
-                <p style="font-size:13px;margin:6px 0 0 0;line-height:1.5;">
-                    The database server is starting up or external credentials have not been configured. If you are hosting on Render or Vercel, please check your Environment Variables.
-                </p>
-            </div>
-            <?php else: ?>
-            <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:16px;margin:16px 0;color:#991b1b;">
-                <strong>❌ Database Connection Error:</strong><br>
-                <code style="display:block;margin-top:6px;font-size:13px;background:rgba(255,255,255,0.7);padding:8px;border-radius:6px;word-break:break-all;">
-                    <?= htmlspecialchars($conn_error ?: ($mysqli->connect_error ?? 'Connection timed out or access denied')) ?>
-                </code>
-            </div>
-            <?php endif; ?>
-
-            <p style="color:#64748b;font-size:13px;margin-bottom:12px;font-weight:600;">Current Environment Configuration:</p>
-            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-family:monospace;font-size:13px;line-height:1.9;margin-bottom:20px;">
-                <div><strong>DB_HOST</strong>: <?= htmlspecialchars($DB_HOST) ?> <?= $has_custom_host ? '✅' : 'ℹ️ (Default: local)' ?></div>
-                <div><strong>DB_USER</strong>: <?= htmlspecialchars($DB_USER) ?></div>
-                <div><strong>DB_PASS</strong>: <?= $has_pass ? '•••••••• ✅' : '❌ (Empty / None)' ?></div>
-                <div><strong>DB_NAME</strong>: <?= htmlspecialchars($DB_NAME) ?></div>
-                <div><strong>DB_PORT</strong>: <?= htmlspecialchars($DB_PORT) ?></div>
-                <div><strong>DB_SSL</strong>: <?= $DB_SSL ? 'true ✅' : 'false' ?></div>
-            </div>
-
+            <h2 style="margin-bottom:8px;">Service Temporarily Unavailable</h2>
+            <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">
+                We are unable to connect to the database right now. Please try again in a few moments.
+            </p>
             <button class="btn" onclick="location.reload()">🔄 Refresh / Retry</button>
         </div>
     </body>

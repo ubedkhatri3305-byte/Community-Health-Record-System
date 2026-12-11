@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('laboratory');
 
@@ -27,7 +27,7 @@ if (!$app) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($_FILES['report']['name'])) {
         if (!is_allowed_upload_extension($_FILES['report']['name'])) {
-            $msg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
+            $msg = "âŒ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
         } else {
             $safe_name = time() . "_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', basename($_FILES['report']['name']));
             $file_bytes = @file_get_contents($_FILES['report']['tmp_name']);
@@ -123,13 +123,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="card">
 
-        <div class="icon">🧪</div>
+        <div class="icon">ðŸ§ª</div>
 
         <h2>Upload Lab Report</h2>
 
         <?php if(!empty($msg)): ?>
             <div class="msg error" style="margin-bottom:14px;color:#dc2626;background:#fef2f2;padding:10px;border-radius:8px;">
-                ❌ <?= htmlspecialchars($msg) ?>
+                âŒ <?= htmlspecialchars($msg) ?>
             </div>
         <?php endif; ?>
 
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Supported: PDF, JPG, PNG
         </div>
 
-        <a href="laboratory_dashboard.php">← Back to Dashboard</a>
+        <a href="laboratory_dashboard.php">â† Back to Dashboard</a>
 
     </div>
 

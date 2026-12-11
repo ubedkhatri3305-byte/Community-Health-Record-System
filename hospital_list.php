@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 
 $hospitals = $mysqli->query("SELECT * FROM hospitals ORDER BY created_at DESC");

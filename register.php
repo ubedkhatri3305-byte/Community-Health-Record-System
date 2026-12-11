@@ -1,6 +1,6 @@
 <?php
 // register.php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 require_once 'validation_helper.php';
 
 // If already logged in
@@ -26,11 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phoneRes = validate_country_phone($country_code, $raw_phone);
 
     if ($name === "" || $email === "" || $pass === "" || $raw_phone === "") {
-        $err = "❌ Please fill all required fields";
+        $err = "âŒ Please fill all required fields";
     } elseif ($pwdErr !== null) {
-        $err = "❌ " . $pwdErr;
+        $err = "âŒ " . $pwdErr;
     } elseif (!$phoneRes['ok']) {
-        $err = "❌ " . $phoneRes['error'];
+        $err = "âŒ " . $phoneRes['error'];
     } else {
         $phone = $phoneRes['formatted'];
 
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $chk->store_result();
 
         if ($chk->num_rows > 0) {
-            $err = "❌ This email is already registered! Please login or use a different email.";
+            $err = "âŒ This email is already registered! Please login or use a different email.";
         } else {
             // Hash password
             $password = password_hash($pass, PASSWORD_DEFAULT);
@@ -69,16 +69,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 try {
                     if ($stmt->execute()) {
-                        header("Location: index.php?msg=" . urlencode("✅ Account created successfully! Please login."));
+                        header("Location: index.php?msg=" . urlencode("âœ… Account created successfully! Please login."));
                         exit;
                     } else {
-                        $err = "❌ Registration failed. Please try again.";
+                        $err = "âŒ Registration failed. Please try again.";
                     }
                 } catch (Throwable $e) {
                     if ($e->getCode() == 1062 || str_contains($e->getMessage(), 'Duplicate entry')) {
-                        $err = "❌ This email is already registered! Please login or use a different email.";
+                        $err = "âŒ This email is already registered! Please login or use a different email.";
                     } else {
-                        $err = "❌ Registration error: " . $e->getMessage();
+                        $err = "âŒ Registration error: " . $e->getMessage();
                     }
                 }
             }

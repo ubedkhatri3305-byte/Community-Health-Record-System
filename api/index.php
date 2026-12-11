@@ -52,7 +52,7 @@ $blockedFiles = [
     '.env.example'
 ];
 
-if (in_array($script, $blockedFiles) || !file_exists($targetFile) || !str_ends_with($script, '.php')) {
+if (str_starts_with($path, 'private/') || $path === 'private' || in_array($script, $blockedFiles) || !file_exists($targetFile) || !str_ends_with($script, '.php')) {
     // If a static file or uploaded document was requested
     $staticFile = $rootDir . '/' . $path;
     if (!file_exists($staticFile) && str_starts_with($path, 'uploads/')) {

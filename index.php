@@ -1,8 +1,8 @@
 <?php
 //session_start();
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 
-/* 🔁 IF ALREADY LOGGED IN */
+/* ðŸ” IF ALREADY LOGGED IN */
 if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
     if ($_SESSION['role'] === 'admin') {
@@ -33,7 +33,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
 $msg = !empty($_GET['msg']) ? $_GET['msg'] : "";
 
-/* 🔐 LOGIN */
+/* ðŸ” LOGIN */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $email = trim($_POST['email'] ?? '');
@@ -41,10 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $role = $_POST['role'] ?? '';
 
     if (empty($email) || empty($password) || empty($role)) {
-        $msg = "❌ Please fill all fields!";
+        $msg = "âŒ Please fill all fields!";
     } else {
         try {
-            /* 🔴 HOSPITAL / LAB LOGIN */
+            /* ðŸ”´ HOSPITAL / LAB LOGIN */
             if ($role === 'hospital' || $role === 'laboratory') {
 
                 $stmt = $mysqli->prepare("SELECT * FROM hospitals WHERE email=? AND type=?");
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } else {
 
-                /* 🔵 USERS TABLE */
+                /* ðŸ”µ USERS TABLE */
                 $stmt = $mysqli->prepare("SELECT * FROM users WHERE email=? AND role=?");
                 $stmt->bind_param("ss", $email, $role);
             }
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (password_verify($password, $row['password'])) {
 
-                    /* ✅ SESSION SET */
+                    /* âœ… SESSION SET */
                     if (session_status() === PHP_SESSION_ACTIVE) {
                         @session_regenerate_id(true);
                     }
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['role'] = $role;
                     $_SESSION['name'] = $row['name'];
 
-                    /* 🔁 REDIRECT */
+                    /* ðŸ” REDIRECT */
                     if ($role === 'hospital') {
                         header("Location: hospital_dashboard.php");
                     } elseif ($role === 'laboratory') {
@@ -87,14 +87,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
 
                 } else {
-                    $msg = "❌ Wrong Password!";
+                    $msg = "âŒ Wrong Password!";
                 }
 
             } else {
-                $msg = "❌ User not found!";
+                $msg = "âŒ User not found!";
             }
         } catch (Throwable $e) {
-            $msg = "❌ Login error: " . $e->getMessage();
+            $msg = "âŒ Login error: " . $e->getMessage();
         }
     }
 }
@@ -137,15 +137,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input class="input" type="email" name="email" placeholder="name@example.com" required>
 
 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Password</label>
-<input class="input" type="password" name="password" placeholder="••••••••" required>
+<input class="input" type="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
 
 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Account Role</label>
 <select class="input" name="role" required>
     <option value="">Select your role...</option>
-    <option value="patient">👤 Patient</option>
-    <option value="doctor">🩺 Doctor</option>
-    <option value="hospital">🏥 Hospital</option>
-    <option value="laboratory">🔬 Laboratory</option>
+    <option value="patient">ðŸ‘¤ Patient</option>
+    <option value="doctor">ðŸ©º Doctor</option>
+    <option value="hospital">ðŸ¥ Hospital</option>
+    <option value="laboratory">ðŸ”¬ Laboratory</option>
 </select>
 
 <button class="btn" type="submit" style="margin-top:8px;">Sign In to Portal</button>
@@ -155,8 +155,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div style="border-top:1px solid var(--card-border);margin:20px 0 16px 0;"></div>
 
 <div style="display:flex;flex-direction:column;gap:8px;">
-    <a class="link" href="register.php" style="margin-top:0;">👤 New Patient? Create Account &rarr;</a>
-    <a class="link" href="hospital_add.php" style="margin-top:0;">🏥 Register Hospital or Laboratory &rarr;</a>
+    <a class="link" href="register.php" style="margin-top:0;">ðŸ‘¤ New Patient? Create Account &rarr;</a>
+    <a class="link" href="hospital_add.php" style="margin-top:0;">ðŸ¥ Register Hospital or Laboratory &rarr;</a>
 </div>
 
 </div>

@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 require_once 'token_helper.php';
 ensure_logged_in();
 ensure_role('patient');
@@ -64,14 +64,14 @@ $appts = $stmt->get_result();
 <div class="topbar">
     <div class="brand">Doctor Appointments</div>
     <div>
-        <a href="appointments.php">📅 Book Appointment</a>
-        <a href="dashboard_patient.php">⬅ Back to Dashboard</a>
+        <a href="appointments.php">ðŸ“… Book Appointment</a>
+        <a href="dashboard_patient.php">â¬… Back to Dashboard</a>
         <a href="logout.php">Logout</a>
     </div>
 </div>
 
 <div class="card">
-    <h3 class="header-title">🩺 Your Doctor Appointments &amp; Live Token</h3>
+    <h3 class="header-title">ðŸ©º Your Doctor Appointments &amp; Live Token</h3>
 
     <?php if ($appts->num_rows === 0): ?>
         <p style="color:var(--text-muted);font-size:14px;">No doctor appointments yet.</p>
@@ -87,7 +87,7 @@ $appts = $stmt->get_result();
 
                 <?php if ($isRescheduled): ?>
                     <div class="badge-rescheduled" style="padding:8px 12px;border-radius:8px;margin-top:6px;display:inline-block;">
-                        <strong>🔄 Doctor rescheduled your appointment</strong><br>
+                        <strong>ðŸ”„ Doctor rescheduled your appointment</strong><br>
                         <span style="text-decoration:line-through;font-size:12px;opacity:0.8;">
                             Was: <?= htmlspecialchars($a['appt_date']) ?>
                         </span><br>
@@ -112,7 +112,7 @@ $appts = $stmt->get_result();
                     </span>
                     <?php if (($a['status'] ?? '') === 'accepted' && !empty($a['token_number'])): ?>
                         <span class="badge" style="background:var(--primary-light);color:var(--primary-dark);border:1px solid #bfe3ed;font-weight:800;">
-                            🎫 Your Token: #<?= (int)$a['token_number'] ?>
+                            ðŸŽ« Your Token: #<?= (int)$a['token_number'] ?>
                         </span>
                     <?php endif; ?>
                 </div>
@@ -123,13 +123,13 @@ $appts = $stmt->get_result();
                     if ($runTok === 0) {
                         $turnText = 'Queue not started yet';
                     } elseif ($runTok === $yourTok) {
-                        $turnText = '🔔 Now Serving Your Token!';
+                        $turnText = 'ðŸ”” Now Serving Your Token!';
                     } elseif ($yourTok - $runTok === 1) {
-                        $turnText = '⏰ ~15 mins away (You are next!)';
+                        $turnText = 'â° ~15 mins away (You are next!)';
                     } elseif ($yourTok > $runTok) {
-                        $turnText = '⏳ ' . ($yourTok - $runTok) . ' patient(s) ahead';
+                        $turnText = 'â³ ' . ($yourTok - $runTok) . ' patient(s) ahead';
                     } else {
-                        $turnText = '✅ Completed / Passed';
+                        $turnText = 'âœ… Completed / Passed';
                     }
                 ?>
                 <div class="token-live-box" data-token-appt-id="<?= (int)$a['id'] ?>">
@@ -174,13 +174,13 @@ function refreshRunningTokens() {
                         if (item.running_token === 0) {
                             stEl.textContent = 'Queue not started yet';
                         } else if (item.running_token === item.token_number) {
-                            stEl.textContent = '🔔 Now Serving Your Token!';
+                            stEl.textContent = 'ðŸ”” Now Serving Your Token!';
                         } else if (item.token_number - item.running_token === 1) {
-                            stEl.textContent = '⏰ ~15 mins away (You are next!)';
+                            stEl.textContent = 'â° ~15 mins away (You are next!)';
                         } else if (item.token_number > item.running_token) {
-                            stEl.textContent = '⏳ ' + (item.token_number - item.running_token) + ' patient(s) ahead';
+                            stEl.textContent = 'â³ ' + (item.token_number - item.running_token) + ' patient(s) ahead';
                         } else {
-                            stEl.textContent = '✅ Completed / Passed';
+                            stEl.textContent = 'âœ… Completed / Passed';
                         }
                     }
                 });

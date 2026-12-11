@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('doctor');
 
@@ -76,10 +76,10 @@ $msg = $_GET['msg'] ?? '';
 
     <!-- TOPBAR -->
     <div class="topbar">
-        <div class="brand">💊 Patient Prescriptions</div>
+        <div class="brand">ðŸ’Š Patient Prescriptions</div>
         <div>
             <a href="add_prescription.php" class="btn" style="background:#10b981;padding:8px 16px;color:white;">+ New Prescription</a>
-            <a href="dashboard_doctor.php">⬅ Dashboard</a>
+            <a href="dashboard_doctor.php">â¬… Dashboard</a>
             <a href="logout.php">Logout</a>
         </div>
     </div>
@@ -94,7 +94,7 @@ $msg = $_GET['msg'] ?? '';
     <div class="card" style="margin-top:20px;padding:16px 20px;">
         <form method="get" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
             <input type="text" name="search" class="input" placeholder="Search by patient name or medicine..." value="<?= htmlspecialchars($search) ?>" style="flex:1;min-width:240px;">
-            <button type="submit" class="btn">🔍 Search</button>
+            <button type="submit" class="btn">ðŸ” Search</button>
             <?php if($search): ?>
                 <a href="doctor_prescriptions.php" class="btn" style="background:#64748b;">Clear</a>
             <?php endif; ?>
@@ -105,7 +105,7 @@ $msg = $_GET['msg'] ?? '';
     <div style="margin-top:20px;">
         <?php if($prescriptions->num_rows === 0): ?>
             <div class="card" style="text-align:center;padding:40px;">
-                <div style="font-size:42px;margin-bottom:12px;">💊</div>
+                <div style="font-size:42px;margin-bottom:12px;">ðŸ’Š</div>
                 <h3>No prescriptions found</h3>
                 <p style="color:var(--text-muted);font-size:14px;margin-bottom:20px;">Start by adding a prescription for one of your patients.</p>
                 <a href="add_prescription.php" class="btn">+ Add First Prescription</a>
@@ -125,33 +125,33 @@ $msg = $_GET['msg'] ?? '';
                                     </span>
                                 </div>
                                 <span class="badge" style="background:<?= $isActive ? '#dcfce7;color:#15803d;' : '#f1f5f9;color:#64748b;' ?>">
-                                    <?= $isActive ? '🟢 Active' : ucfirst($p['status']) ?>
+                                    <?= $isActive ? 'ðŸŸ¢ Active' : ucfirst($p['status']) ?>
                                 </span>
                             </div>
 
                             <p style="font-size:13px;color:var(--text-secondary);margin:4px 0 10px 0;">
-                                👤 <strong>Patient:</strong> <?= htmlspecialchars($p['patient_name']) ?>
+                                ðŸ‘¤ <strong>Patient:</strong> <?= htmlspecialchars($p['patient_name']) ?>
                             </p>
 
                             <!-- TIMINGS -->
                             <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;">
                                 <?php if($p['timing_morning']): ?>
-                                    <span class="badge-timing badge-mor">🌅 <?= date('h:i A', strtotime($p['morning_time'])) ?></span>
+                                    <span class="badge-timing badge-mor">ðŸŒ… <?= date('h:i A', strtotime($p['morning_time'])) ?></span>
                                 <?php endif; ?>
                                 <?php if($p['timing_afternoon']): ?>
-                                    <span class="badge-timing badge-aft">☀️ <?= date('h:i A', strtotime($p['afternoon_time'])) ?></span>
+                                    <span class="badge-timing badge-aft">â˜€ï¸ <?= date('h:i A', strtotime($p['afternoon_time'])) ?></span>
                                 <?php endif; ?>
                                 <?php if($p['timing_night']): ?>
-                                    <span class="badge-timing badge-nig">🌙 <?= date('h:i A', strtotime($p['night_time'])) ?></span>
+                                    <span class="badge-timing badge-nig">ðŸŒ™ <?= date('h:i A', strtotime($p['night_time'])) ?></span>
                                 <?php endif; ?>
                                 <?php if(!empty($p['every_hours'])): ?>
-                                    <span class="badge-timing" style="background:#e0f2fe;color:#0369a1;">⏰ Every <?= $p['every_hours'] ?>h</span>
+                                    <span class="badge-timing" style="background:#e0f2fe;color:#0369a1;">â° Every <?= $p['every_hours'] ?>h</span>
                                 <?php endif; ?>
                             </div>
 
                             <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
-                                🍽️ <?= ucwords(str_replace('_', ' ', $p['intake_relation'])) ?> &bull; 
-                                📅 <?= $p['duration_days'] ?> Days (<?= $p['start_date'] ?> to <?= $p['end_date'] ?>)
+                                ðŸ½ï¸ <?= ucwords(str_replace('_', ' ', $p['intake_relation'])) ?> &bull; 
+                                ðŸ“… <?= $p['duration_days'] ?> Days (<?= $p['start_date'] ?> to <?= $p['end_date'] ?>)
                             </div>
 
                             <?php if(!empty($p['instructions'])): ?>
@@ -167,7 +167,7 @@ $msg = $_GET['msg'] ?? '';
                                 <a href="doctor_prescriptions.php?stop_id=<?= $p['id'] ?>" 
                                    style="color:#dc2626;font-size:12px;text-decoration:none;font-weight:600;"
                                    onclick="return confirm('Stop reminders and mark this prescription completed?')">
-                                    ⏹️ Stop Reminders
+                                    â¹ï¸ Stop Reminders
                                 </a>
                             <?php endif; ?>
                         </div>

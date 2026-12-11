@@ -1,9 +1,9 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('admin');
 
-/* Run only by admin/developer – add rescheduled columns if missing */
+/* Run only by admin/developer â€“ add rescheduled columns if missing */
 $queries = [
     "ALTER TABLE appointments ADD COLUMN IF NOT EXISTS rescheduled_date DATE NULL DEFAULT NULL",
     "ALTER TABLE appointments ADD COLUMN IF NOT EXISTS rescheduled_time TIME NULL DEFAULT NULL",
@@ -12,9 +12,9 @@ $queries = [
 
 foreach ($queries as $q) {
     if ($mysqli->query($q)) {
-        echo "✅ OK: " . htmlspecialchars($q) . "<br>";
+        echo "âœ… OK: " . htmlspecialchars($q) . "<br>";
     } else {
-        echo "❌ Error on: " . htmlspecialchars($q) . "<br>Error: " . $mysqli->error . "<br>";
+        echo "âŒ Error on: " . htmlspecialchars($q) . "<br>Error: " . $mysqli->error . "<br>";
     }
 }
 
@@ -27,12 +27,12 @@ if (strpos($col['Type'], 'rescheduled') === false) {
     /* Add rescheduled to enum */
     $res = $mysqli->query("ALTER TABLE appointments MODIFY status ENUM('pending','accepted','rejected','rescheduled') NOT NULL DEFAULT 'pending'");
     if ($res) {
-        echo "✅ Added 'rescheduled' to status enum<br>";
+        echo "âœ… Added 'rescheduled' to status enum<br>";
     } else {
-        echo "❌ " . $mysqli->error . "<br>";
+        echo "âŒ " . $mysqli->error . "<br>";
     }
 } else {
-    echo "✅ 'rescheduled' already in status enum<br>";
+    echo "âœ… 'rescheduled' already in status enum<br>";
 }
 
 echo "<br><b>Done.</b> <a href='dashboard_doctor.php'>Go to Doctor Dashboard</a>";

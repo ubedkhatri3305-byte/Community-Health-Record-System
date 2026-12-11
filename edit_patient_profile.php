@@ -1,7 +1,7 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
-ensure_role('patient');   // 🔐 doctor blocked
+ensure_role('patient');   // ðŸ” doctor blocked
 
 $patient = current_user($mysqli);
 $msg = "";
@@ -22,7 +22,7 @@ if (isset($_POST['update_profile'])) {
             $chk->bind_param("si", $email, $patient['id']);
             $chk->execute();
             if ($chk->get_result()->num_rows > 0) {
-                $error = "❌ This email is already registered to another account.";
+                $error = "âŒ This email is already registered to another account.";
             } else {
                 $stmt = $mysqli->prepare("
                     UPDATE users 
@@ -39,11 +39,11 @@ if (isset($_POST['update_profile'])) {
                 );
                 $stmt->execute();
 
-                $msg = "✅ Profile updated successfully";
+                $msg = "âœ… Profile updated successfully";
                 $patient = current_user($mysqli); // refresh data
             }
         } catch (Throwable $e) {
-            $error = "❌ Error updating profile: " . $e->getMessage();
+            $error = "âŒ Error updating profile: " . $e->getMessage();
         }
     } else {
         $error = "Name and Email are required";
@@ -65,21 +65,21 @@ if (isset($_POST['change_password'])) {
         $row = $stmt->get_result()->fetch_assoc();
 
         if (!$row || !password_verify($old_pass, $row['password'])) {
-            $error = "❌ Old password is incorrect";
+            $error = "âŒ Old password is incorrect";
         } elseif ($new_pass !== $confirm) {
-            $error = "❌ New passwords do not match";
+            $error = "âŒ New passwords do not match";
         } elseif (strlen($new_pass) < 6) {
-            $error = "❌ Password must be at least 6 characters";
+            $error = "âŒ Password must be at least 6 characters";
         } else {
             $hash = password_hash($new_pass, PASSWORD_DEFAULT);
             $stmt = $mysqli->prepare("UPDATE users SET password=? WHERE id=?");
             $stmt->bind_param("si", $hash, $patient['id']);
             $stmt->execute();
 
-            $msg = "✅ Password changed successfully";
+            $msg = "âœ… Password changed successfully";
         }
     } catch (Throwable $e) {
-        $error = "❌ Error changing password: " . $e->getMessage();
+        $error = "âŒ Error changing password: " . $e->getMessage();
     }
 }
 ?>

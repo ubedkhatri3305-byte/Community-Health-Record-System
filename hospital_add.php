@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 require_once 'validation_helper.php';
 
 $msg = "";
@@ -34,11 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phoneRes = validate_country_phone($country_code, $raw_phone);
 
     if (!$type || !$name || !$country || !$state || !$city || !$raw_phone || !$email || !$password) {
-        $msg = "❌ Please fill all fields!";
+        $msg = "âŒ Please fill all fields!";
     } elseif ($pwdErr !== null) {
-        $msg = "❌ " . $pwdErr;
+        $msg = "âŒ " . $pwdErr;
     } elseif (!$phoneRes['ok']) {
-        $msg = "❌ " . $phoneRes['error'];
+        $msg = "âŒ " . $phoneRes['error'];
     } else {
         $phone = $phoneRes['formatted'];
 
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->store_result();
 
         if ($stmt->num_rows > 0) {
-            $msg = "❌ This email address is already registered!";
+            $msg = "âŒ This email address is already registered!";
         } else {
 
             $address = "$city, $state, $country";
@@ -66,15 +66,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             try {
                 if ($stmt->execute()) {
-                    $msg = "✅ Registered Successfully! You can now log in.";
+                    $msg = "âœ… Registered Successfully! You can now log in.";
                 } else {
-                    $msg = "❌ Registration failed. Please try again.";
+                    $msg = "âŒ Registration failed. Please try again.";
                 }
             } catch (Throwable $e) {
                 if ($e->getCode() == 1062) {
-                    $msg = "❌ This email address is already registered!";
+                    $msg = "âŒ This email address is already registered!";
                 } else {
-                    $msg = "❌ Registration error: " . $e->getMessage();
+                    $msg = "âŒ Registration error: " . $e->getMessage();
                 }
             }
         }
@@ -182,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input class="input" name="password" type="password" placeholder="Strong Password" data-strong-password="1" required>
 
 <!-- LIVE LOCATION -->
-<button type="button" class="btn" onclick="getLocation()">📍 Use My Location</button>
+<button type="button" class="btn" onclick="getLocation()">ðŸ“ Use My Location</button>
 
 <label>Country</label>
 <select name="country" id="country" class="input" required onchange="setCountry()">
@@ -212,10 +212,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="js-phone-hint" style="font-size:11.5px;color:var(--text-muted);margin-bottom:12px;"></div>
 </div>
 
-<!-- 🕒 OPERATING HOURS (WORKING TIME) -->
+<!-- ðŸ•’ OPERATING HOURS (WORKING TIME) -->
 <div style="margin-top:14px;background:#f8fafc;padding:14px;border-radius:14px;border:1px solid #d5e8ef;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);">🕐 Operating Hours (Working Time)</label>
+        <label style="margin:0;font-weight:700;font-size:13px;color:var(--primary-dark);">ðŸ• Operating Hours (Working Time)</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="quick-badge" onclick="setQuickHours('08:00', '20:00')">8 AM - 8 PM</span>
             <span class="quick-badge" onclick="setQuickHours('09:00', '18:00')">9 AM - 6 PM</span>
@@ -233,19 +233,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
     <small style="color:var(--text-muted);margin-top:8px;display:block;">
-        💡 <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
+        ðŸ’¡ <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
     </small>
 </div>
 
-<!-- 📍 GPS MAP COORDINATES & LIVE LOCATION -->
+<!-- ðŸ“ GPS MAP COORDINATES & LIVE LOCATION -->
 <div class="coord-box">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div>
-            <strong style="color:var(--primary-dark);font-size:14px;">📍 GPS Map Coordinates</strong>
+            <strong style="color:var(--primary-dark);font-size:14px;">ðŸ“ GPS Map Coordinates</strong>
             <div style="font-size:12px;color:var(--text-muted);">Enables patients to find you on the interactive map &amp; get accurate driving distance</div>
         </div>
         <button type="button" class="gps-btn" id="fetchGpsBtn" onclick="getLocation()">
-            🎯 Fetch Live GPS Location
+            ðŸŽ¯ Fetch Live GPS Location
         </button>
     </div>
 
@@ -263,7 +263,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div style="font-size:12px;color:var(--text-secondary);margin-top:10px;">
-        🗺️ <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
+        ðŸ—ºï¸ <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
     </div>
 
     <div id="miniMap"></div>
@@ -271,9 +271,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <button class="btn" style="margin-top:10px">Save</button>
 
-<!-- 🔙 BACK BUTTON -->
+<!-- ðŸ”™ BACK BUTTON -->
 <button type="button" class="btn" onclick="history.back()" style="margin-top:10px;background:#6b7280;">
-⬅ Back
+â¬… Back
 </button>
 
 </form>
@@ -351,7 +351,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 const pinIcon = L.divIcon({
     className: 'custom-pin',
-    html: '<div style="background:#3b99ae;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,0.3);border:2px solid #fff;">🏥</div>',
+    html: '<div style="background:#3b99ae;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,0.3);border:2px solid #fff;">ðŸ¥</div>',
     iconSize: [32, 32],
     iconAnchor: [16, 16]
 });
@@ -376,7 +376,7 @@ miniMap.on('click', function(e) {
 function setCoordinates(lat, lng) {
     document.getElementById('latitude').value = lat.toFixed(8);
     document.getElementById('longitude').value = lng.toFixed(8);
-    showGpsStatus(`📍 Coordinates updated: ${lat.toFixed(8)}, ${lng.toFixed(8)}`, 'success');
+    showGpsStatus(`ðŸ“ Coordinates updated: ${lat.toFixed(8)}, ${lng.toFixed(8)}`, 'success');
 }
 
 function updatePinFromInputs() {
@@ -419,15 +419,15 @@ function getLocation() {
     const origText = btn ? btn.innerHTML : '';
 
     if (!navigator.geolocation) {
-        showGpsStatus('❌ Geolocation is not supported by your browser.', 'error');
+        showGpsStatus('âŒ Geolocation is not supported by your browser.', 'error');
         return;
     }
 
     if (btn) {
-        btn.innerHTML = '📡 Fetching live GPS...';
+        btn.innerHTML = 'ðŸ“¡ Fetching live GPS...';
         btn.disabled = true;
     }
-    showGpsStatus('🛰️ Fetching live GPS coordinates...', 'info');
+    showGpsStatus('ðŸ›°ï¸ Fetching live GPS coordinates...', 'info');
 
     navigator.geolocation.getCurrentPosition(
         function(pos){
@@ -443,7 +443,7 @@ function getLocation() {
             setCoordinates(lat, lon);
             marker.setLatLng([lat, lon]);
             miniMap.setView([lat, lon], 16);
-            marker.bindPopup(`<b>🎯 Live Location Detected!</b><br>Accuracy: ±${accuracy || 10}m`).openPopup();
+            marker.bindPopup(`<b>ðŸŽ¯ Live Location Detected!</b><br>Accuracy: Â±${accuracy || 10}m`).openPopup();
 
             fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
             .then(res => res.json())
@@ -490,10 +490,10 @@ function getLocation() {
                     document.getElementById("country_code").value = "+91";
                 }
 
-                showGpsStatus(`✅ Live GPS location captured! (${lat.toFixed(8)}, ${lon.toFixed(8)}${accuracy ? ', ±' + accuracy + 'm' : ''})`, 'success');
+                showGpsStatus(`âœ… Live GPS location captured! (${lat.toFixed(8)}, ${lon.toFixed(8)}${accuracy ? ', Â±' + accuracy + 'm' : ''})`, 'success');
 
             }).catch(() => {
-                showGpsStatus(`✅ Live GPS coordinates captured! (${lat.toFixed(8)}, ${lon.toFixed(8)})`, 'success');
+                showGpsStatus(`âœ… Live GPS coordinates captured! (${lat.toFixed(8)}, ${lon.toFixed(8)})`, 'success');
             });
 
         },
@@ -502,7 +502,7 @@ function getLocation() {
                 btn.innerHTML = origText;
                 btn.disabled = false;
             }
-            showGpsStatus('❌ Allow location permission to fetch live GPS!', 'error');
+            showGpsStatus('âŒ Allow location permission to fetch live GPS!', 'error');
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );

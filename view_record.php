@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -11,7 +11,7 @@ $msg = '';
 // Handle attachment re-upload / replacement
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'])) {
     if (!is_allowed_upload_extension($_FILES['attachment']['name'])) {
-        $msg = "❌ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
+        $msg = "âŒ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
     } else {
         $chkOwn = $mysqli->prepare("SELECT user_id FROM records WHERE id = ?");
         $chkOwn->bind_param("i", $id);
@@ -50,9 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'
                 $up->execute();
             }
 
-            $msg = "✅ Attachment uploaded and saved successfully!";
+            $msg = "âœ… Attachment uploaded and saved successfully!";
         } else {
-            $msg = "❌ Failed to read attachment. Please try again.";
+            $msg = "âŒ Failed to read attachment. Please try again.";
         }
     }
 }
@@ -101,12 +101,12 @@ if (!$record) {
   <div class="card" style="margin-top:20px;max-width:680px;margin-left:auto;margin-right:auto;">
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
-      <h2 style="margin:0;font-size:22px;">🧾 Record Details</h2>
+      <h2 style="margin:0;font-size:22px;">ðŸ§¾ Record Details</h2>
       <span style="font-size:13px;color:var(--text-secondary);">Patient: <strong><?= htmlspecialchars($record['patient_name'] ?? 'Patient') ?></strong></span>
     </div>
 
     <?php if(!empty($msg)): ?>
-      <div style="padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;<?= strpos($msg, '✅') !== false ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;' ?>">
+      <div style="padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;<?= strpos($msg, 'âœ…') !== false ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;' ?>">
         <?= htmlspecialchars($msg) ?>
       </div>
     <?php endif; ?>
@@ -125,10 +125,10 @@ if (!$record) {
       <?php if(!empty($record['file_path'])): ?>
         <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap;">
           <a href="view_report.php?record_id=<?= $record['id'] ?>" target="_blank" class="btn" style="background:#2563eb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
-            👁️ Open / View File
+            ðŸ‘ï¸ Open / View File
           </a>
           <a href="download_report.php?record_id=<?= $record['id'] ?>" class="btn" style="background:#059669;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
-            📥 Download File
+            ðŸ“¥ Download File
           </a>
         </div>
       <?php else: ?>
@@ -140,7 +140,7 @@ if (!$record) {
       <!-- Option to upload or replace file -->
       <details style="margin-top:20px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:12px;">
         <summary style="font-size:13px;font-weight:600;color:var(--primary);cursor:pointer;">
-          🔄 <?= !empty($record['file_path']) ? 'Replace or Re-upload Document' : 'Upload Document for this Record' ?>
+          ðŸ”„ <?= !empty($record['file_path']) ? 'Replace or Re-upload Document' : 'Upload Document for this Record' ?>
         </summary>
         <form method="post" enctype="multipart/form-data" style="margin-top:12px;">
           <p style="font-size:12px;color:var(--text-secondary);margin:0 0 8px 0;">
@@ -153,7 +153,7 @@ if (!$record) {
     <?php endif; ?>
 
     <div style="margin-top:24px;display:flex;gap:10px;">
-      <a href="<?= $dashboard ?>" class="btn btn-secondary" style="text-decoration:none;padding:8px 20px;">⬅ Back</a>
+      <a href="<?= $dashboard ?>" class="btn btn-secondary" style="text-decoration:none;padding:8px 20px;">â¬… Back</a>
     </div>
 
   </div>

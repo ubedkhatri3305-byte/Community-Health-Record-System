@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('admin');
 
@@ -44,7 +44,7 @@ $hospitals = $mysqli->query("
     <h1>Healthcare Network Overview</h1>
     <p>Oversee registered hospitals, diagnostic facilities, and community health system operations.</p>
     <div class="hero-actions">
-      <a href="hospital_add.php" class="btn">➕ Add Hospital</a>
+      <a href="hospital_add.php" class="btn">âž• Add Hospital</a>
     </div>
   </div>
   <div class="hero-media">
@@ -67,7 +67,7 @@ $hospitals = $mysqli->query("
     <div class="grid">
       <div class="card-small">
         <a href="hospital_add.php" style="text-decoration:none;color:inherit;">
-          ➕<br><h3>Add Hospital</h3>
+          âž•<br><h3>Add Hospital</h3>
         </a>
       </div>
     </div>

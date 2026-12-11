@@ -1,11 +1,11 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('admin');
 
 header('Content-Type: text/html; charset=utf-8');
 
-$dbStatus = "Connected successfully ✅";
+$dbStatus = "Connected successfully âœ…";
 $dbHost = $DB_HOST ?? 'localhost';
 $dbName = $DB_NAME ?? 'chr_db';
 
@@ -44,7 +44,7 @@ foreach ($tablesToCheck as $tbl => $label) {
         $hasBlob = 'N/A';
         if (in_array($tbl, ['lab_reports', 'records'])) {
             $colRes = $mysqli->query("SHOW COLUMNS FROM `$tbl` LIKE 'file_data'");
-            $hasBlob = ($colRes && $colRes->num_rows > 0) ? '✅ Present' : '❌ Missing';
+            $hasBlob = ($colRes && $colRes->num_rows > 0) ? 'âœ… Present' : 'âŒ Missing';
         }
 
         $tableStats[$tbl] = [
@@ -120,7 +120,7 @@ foreach ($tablesToCheck as $tbl => $label) {
 <div class="diag-card">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
         <div>
-            <h2 style="margin:0;color:#0f172a;font-size:22px;">🔍 Database & System Health Diagnostics</h2>
+            <h2 style="margin:0;color:#0f172a;font-size:22px;">ðŸ” Database & System Health Diagnostics</h2>
             <small style="color:#64748b;">Community Health Record System (CHR)</small>
         </div>
         <a href="index.php" class="btn" style="padding:6px 14px;font-size:12px;text-decoration:none;">Home</a>
@@ -128,18 +128,18 @@ foreach ($tablesToCheck as $tbl => $label) {
 
     <div class="info-grid">
         <div class="stat-badge">
-            <strong style="color:#475569;display:block;margin-bottom:4px;">📡 Database Connection:</strong>
+            <strong style="color:#475569;display:block;margin-bottom:4px;">ðŸ“¡ Database Connection:</strong>
             <span style="color:#16a34a;font-weight:700;"><?= $dbStatus ?></span><br>
             <small style="color:#64748b;">Host: <?= htmlspecialchars($dbHost) ?> | DB: <?= htmlspecialchars($dbName) ?></small>
         </div>
         <div class="stat-badge">
-            <strong style="color:#475569;display:block;margin-bottom:4px;">🕒 Timezone Synchronization:</strong>
+            <strong style="color:#475569;display:block;margin-bottom:4px;">ðŸ•’ Timezone Synchronization:</strong>
             <div>PHP: <strong><?= htmlspecialchars($phpTz) ?></strong> (<?= htmlspecialchars($phpNow) ?>)</div>
             <div>MySQL: <strong><?= htmlspecialchars($mysqlTz) ?></strong> (<?= htmlspecialchars($mysqlNow) ?>)</div>
         </div>
     </div>
 
-    <h3 style="margin:18px 0 8px 0;font-size:16px;color:#1e293b;">📊 Database Tables & Storage Migration Status</h3>
+    <h3 style="margin:18px 0 8px 0;font-size:16px;color:#1e293b;">ðŸ“Š Database Tables & Storage Migration Status</h3>
     <table>
         <thead>
             <tr>
@@ -162,7 +162,7 @@ foreach ($tablesToCheck as $tbl => $label) {
     </table>
 
     <div style="margin-top:24px;text-align:center;">
-        <button onclick="location.reload()" class="btn" style="background:#2563eb;padding:8px 20px;">🔄 Re-check Status</button>
+        <button onclick="location.reload()" class="btn" style="background:#2563eb;padding:8px 20px;">ðŸ”„ Re-check Status</button>
     </div>
 </div>
 

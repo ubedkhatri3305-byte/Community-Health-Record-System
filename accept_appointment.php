@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('doctor');
 
@@ -106,7 +106,7 @@ while($l = $lres->fetch_assoc()){
 
 <!-- ================= MARK LEAVE ================= -->
 <div class="card">
-<h3>🩺 Mark Leave</h3>
+<h3>ðŸ©º Mark Leave</h3>
 
 <form method="post" action="doctor_leave.php" style="display:flex;gap:10px;flex-wrap:wrap">
 
@@ -156,18 +156,18 @@ Status: <?=$a['status']?>
 <!-- ACCEPT / REJECT (YOUR FILE) -->
 <a class="btn"
    href="accept_appointment.php?id=<?=$a['id']?>&s=accepted">
-✔ Accept
+âœ” Accept
 </a>
 
 <a class="btn"
    style="background:red"
    href="accept_appointment.php?id=<?=$a['id']?>&s=rejected">
-✖ Reject
+âœ– Reject
 </a>
 
 <!-- RESCHEDULE -->
 <a class="btn" onclick="openModal(<?=$a['id']?>)">
-🔄 Reschedule
+ðŸ”„ Reschedule
 </a>
 
 <?php endif; ?>
@@ -242,7 +242,7 @@ echo "{
 /* LEAVES */
 <?php foreach($leaves as $ld): ?>
 {
-  title: "🚫 Leave",
+  title: "ðŸš« Leave",
   start: "<?=$ld?>",
   classNames: ['fc-event-leave']
 },

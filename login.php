@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    /* 🔴 HOSPITAL / LAB LOGIN */
+    /* ðŸ”´ HOSPITAL / LAB LOGIN */
     if ($role === 'hospital' || $role === 'laboratory') {
 
         $stmt = $mysqli->prepare("SELECT id, name, email, password FROM hospitals WHERE email=? AND type=?");
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        /* 🔵 USERS TABLE (Doctor, Patient, Admin) */
+        /* ðŸ”µ USERS TABLE (Doctor, Patient, Admin) */
         $stmt = $mysqli->prepare("SELECT id, name, email, password, role FROM users WHERE email=? AND role=?");
         $stmt->bind_param("ss", $email, $role);
     }
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (password_verify($password, $row['password'])) {
 
-            /* ✅ SESSION SET */
+            /* âœ… SESSION SET */
             if (session_status() === PHP_SESSION_ACTIVE) {
                 @session_regenerate_id(true);
             }
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['role'] = $role;
             $_SESSION['name'] = $row['name'];
 
-            /* 🔁 REDIRECT */
+            /* ðŸ” REDIRECT */
             if ($role === 'hospital') {
                 header("Location: hospital_dashboard.php");
             } elseif ($role === 'laboratory') {
@@ -92,7 +92,7 @@ $msg = isset($_GET['msg']) ? urldecode($_GET['msg']) : '';
 
         <?php if($msg): ?>
             <div class="msg error" style="margin-bottom:16px;">
-                ❌ <?= htmlspecialchars($msg) ?>
+                âŒ <?= htmlspecialchars($msg) ?>
             </div>
         <?php endif; ?>
 
@@ -101,16 +101,16 @@ $msg = isset($_GET['msg']) ? urldecode($_GET['msg']) : '';
             <input class="input" type="email" name="email" placeholder="name@example.com" required>
             
             <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Password</label>
-            <input class="input" type="password" name="password" placeholder="••••••••" required>
+            <input class="input" type="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
             
             <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Account Role</label>
             <select class="input" name="role" required>
                 <option value="">Select your role...</option>
-                <option value="patient">👤 Patient</option>
-                <option value="doctor">🩺 Doctor</option>
-                <option value="hospital">🏥 Hospital</option>
-                <option value="laboratory">🔬 Laboratory</option>
-                <option value="admin">⚙️ Admin</option>
+                <option value="patient">ðŸ‘¤ Patient</option>
+                <option value="doctor">ðŸ©º Doctor</option>
+                <option value="hospital">ðŸ¥ Hospital</option>
+                <option value="laboratory">ðŸ”¬ Laboratory</option>
+                <option value="admin">âš™ï¸ Admin</option>
             </select>
             
             <button class="btn" type="submit" style="margin-top:8px;">Sign In to Portal</button>
@@ -119,9 +119,9 @@ $msg = isset($_GET['msg']) ? urldecode($_GET['msg']) : '';
         <div style="border-top:1px solid var(--card-border);margin:20px 0 16px 0;"></div>
 
         <div style="display:flex;flex-direction:column;gap:8px;">
-            <a class="link" href="register.php" style="margin-top:0;">👤 New Patient? Create Account &rarr;</a>
-            <a class="link" href="hospital_add.php" style="margin-top:0;">🏥 Register Hospital or Laboratory &rarr;</a>
-            <a class="link" href="register_doctor.php" style="margin-top:0;">🩺 Affiliated Doctor? Register &rarr;</a>
+            <a class="link" href="register.php" style="margin-top:0;">ðŸ‘¤ New Patient? Create Account &rarr;</a>
+            <a class="link" href="hospital_add.php" style="margin-top:0;">ðŸ¥ Register Hospital or Laboratory &rarr;</a>
+            <a class="link" href="register_doctor.php" style="margin-top:0;">ðŸ©º Affiliated Doctor? Register &rarr;</a>
         </div>
     </div>
 </div>

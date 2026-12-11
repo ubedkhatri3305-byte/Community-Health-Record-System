@@ -1,7 +1,7 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 
-/* 🔒 SECURITY: Allow both hospital and laboratory roles */
+/* ðŸ”’ SECURITY: Allow both hospital and laboratory roles */
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['hospital', 'laboratory'])) {
     header("Location: index.php");
     exit;
@@ -11,9 +11,9 @@ $hospital_id = (int)$_SESSION['user_id'];
 $user_role = $_SESSION['role'];
 $back_url = ($user_role === 'laboratory') ? 'laboratory_dashboard.php' : 'hospital_dashboard.php';
 $facility_label = ($user_role === 'laboratory') ? 'Laboratory' : 'Hospital';
-$facility_icon = ($user_role === 'laboratory') ? '🧪' : '🏥';
+$facility_icon = ($user_role === 'laboratory') ? 'ðŸ§ª' : 'ðŸ¥';
 
-/* 🔥 FETCH DATA */
+/* ðŸ”¥ FETCH DATA */
 $stmt = $mysqli->prepare("SELECT * FROM hospitals WHERE id=?");
 $stmt->bind_param("i", $hospital_id);
 $stmt->execute();
@@ -26,7 +26,7 @@ if (!$data) {
 $msg = "";
 $msg_type = "error";
 
-/* 🔥 UPDATE PROFILE */
+/* ðŸ”¥ UPDATE PROFILE */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name      = trim($_POST['name'] ?? '');
     $email     = trim($_POST['email'] ?? '');
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $chk->bind_param("si", $email, $hospital_id);
         $chk->execute();
         if ($chk->get_result()->num_rows > 0) {
-            $msg = "❌ This email address is already registered to another facility.";
+            $msg = "âŒ This email address is already registered to another facility.";
             $msg_type = "error";
         } else {
             $update_stmt = $mysqli->prepare("
@@ -99,15 +99,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header("Location: $back_url?saved=1");
                 exit;
             } else {
-                $msg = "❌ Failed to save changes: " . $update_stmt->error;
+                $msg = "âŒ Failed to save changes: " . $update_stmt->error;
                 $msg_type = "error";
             }
         }
     } catch (Throwable $e) {
         if ($e->getCode() == 1062 || str_contains($e->getMessage(), 'Duplicate entry')) {
-            $msg = "❌ This email address is already registered to another facility.";
+            $msg = "âŒ This email address is already registered to another facility.";
         } else {
-            $msg = "❌ Error updating profile: " . $e->getMessage();
+            $msg = "âŒ Error updating profile: " . $e->getMessage();
         }
         $msg_type = "error";
     }
@@ -227,7 +227,7 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
                 <small style="color:var(--text-muted);">Update details, working hours, and GPS location coordinates</small>
             </div>
         </div>
-        <a href="<?= $back_url ?>" style="font-size:13px;color:var(--primary);text-decoration:none;font-weight:600;">⬅ Back</a>
+        <a href="<?= $back_url ?>" style="font-size:13px;color:var(--primary);text-decoration:none;font-weight:600;">â¬… Back</a>
     </div>
 
     <?php if(!empty($msg)): ?>
@@ -263,10 +263,10 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
                value="<?= htmlspecialchars($data['address'] ?? '') ?>"
                placeholder="Street address, city, landmark" class="input" style="width:100%;">
 
-        <!-- 🕒 WORKING HOURS SECTION -->
+        <!-- ðŸ•’ WORKING HOURS SECTION -->
         <div style="margin-top:16px;background:#f8fafc;padding:14px;border-radius:10px;border:1px solid #e2e8f0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <label class="label" style="margin:0;">🕐 Operating Hours (Working Time)</label>
+                <label class="label" style="margin:0;">ðŸ• Operating Hours (Working Time)</label>
                 <div style="display:flex;gap:6px;">
                     <span class="quick-badge" onclick="setQuickHours('08:00', '20:00')">8 AM - 8 PM</span>
                     <span class="quick-badge" onclick="setQuickHours('09:00', '18:00')">9 AM - 6 PM</span>
@@ -286,19 +286,19 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
                 </div>
             </div>
             <small style="color:var(--text-muted);margin-top:6px;display:block;">
-                💡 <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
+                ðŸ’¡ <em>Tip: For 24-hour round-the-clock emergency service, select "24/7 Open" (00:00 - 00:00).</em>
             </small>
         </div>
 
-        <!-- 📍 GPS COORDINATES & LIVE LOCATION -->
+        <!-- ðŸ“ GPS COORDINATES & LIVE LOCATION -->
         <div class="coord-box">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
                 <div>
-                    <strong style="color:#0f172a;font-size:14px;">📍 GPS Map Coordinates</strong>
+                    <strong style="color:#0f172a;font-size:14px;">ðŸ“ GPS Map Coordinates</strong>
                     <div style="font-size:12px;color:var(--text-muted);">Enables patients to find you on the interactive map & get accurate driving distance</div>
                 </div>
                 <button type="button" class="gps-btn" id="fetchGpsBtn" onclick="fetchLiveLocation()">
-                    🎯 Fetch Live GPS Location
+                    ðŸŽ¯ Fetch Live GPS Location
                 </button>
             </div>
 
@@ -320,7 +320,7 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
             </div>
 
             <div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">
-                🗺️ <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
+                ðŸ—ºï¸ <em>You can also click anywhere on the map or drag the marker pin to set your exact hospital entrance location:</em>
             </div>
 
             <div id="miniMap"></div>
@@ -328,7 +328,7 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
 
         <div style="margin-top:24px;display:flex;gap:12px;">
             <button type="submit" class="btn" style="flex:2;padding:12px;font-size:15px;background:#2563eb;">
-                💾 Save Changes & Update Profile
+                ðŸ’¾ Save Changes & Update Profile
             </button>
             <a href="<?= $back_url ?>" class="btn btn-secondary" style="flex:1;padding:12px;text-align:center;text-decoration:none;">
                 Cancel
@@ -382,7 +382,7 @@ map.on('click', function(e) {
 function setCoordinates(lat, lng) {
     document.getElementById('lat_input').value = lat.toFixed(6);
     document.getElementById('lng_input').value = lng.toFixed(6);
-    showGpsStatus(`📍 Coordinates updated: ${lat.toFixed(6)}, ${lng.toFixed(6)}`, 'success');
+    showGpsStatus(`ðŸ“ Coordinates updated: ${lat.toFixed(6)}, ${lng.toFixed(6)}`, 'success');
 }
 
 function updatePinFromInputs() {
@@ -394,19 +394,19 @@ function updatePinFromInputs() {
     }
 }
 
-// 🎯 Live GPS Location Fetcher
+// ðŸŽ¯ Live GPS Location Fetcher
 function fetchLiveLocation() {
     const btn = document.getElementById('fetchGpsBtn');
     const originalText = btn.innerHTML;
 
     if (!navigator.geolocation) {
-        showGpsStatus('❌ Geolocation is not supported by your browser.', 'error');
+        showGpsStatus('âŒ Geolocation is not supported by your browser.', 'error');
         return;
     }
 
-    btn.innerHTML = '📡 Fetching live GPS...';
+    btn.innerHTML = 'ðŸ“¡ Fetching live GPS...';
     btn.disabled = true;
-    showGpsStatus('🛰️ Communicating with GPS satellites / device location sensor...', 'info');
+    showGpsStatus('ðŸ›°ï¸ Communicating with GPS satellites / device location sensor...', 'info');
 
     navigator.geolocation.getCurrentPosition(
         function(position) {
@@ -420,9 +420,9 @@ function fetchLiveLocation() {
             setCoordinates(lat, lng);
             marker.setLatLng([lat, lng]);
             map.setView([lat, lng], 16);
-            marker.bindPopup(`<b>🎯 Live Location Detected!</b><br>Accuracy: ±${accuracy || 10}m`).openPopup();
+            marker.bindPopup(`<b>ðŸŽ¯ Live Location Detected!</b><br>Accuracy: Â±${accuracy || 10}m`).openPopup();
 
-            showGpsStatus(`✅ Live GPS location captured! (Accuracy: ±${accuracy || 10} meters)`, 'success');
+            showGpsStatus(`âœ… Live GPS location captured! (Accuracy: Â±${accuracy || 10} meters)`, 'success');
         },
         function(error) {
             btn.innerHTML = originalText;
@@ -439,7 +439,7 @@ function fetchLiveLocation() {
                     errMsg = 'Location request timed out. Please try again.';
                     break;
             }
-            showGpsStatus('❌ ' + errMsg, 'error');
+            showGpsStatus('âŒ ' + errMsg, 'error');
         },
         {
             enableHighAccuracy: true,

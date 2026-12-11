@@ -1,5 +1,5 @@
 <?php
-require 'config.php';
+require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 
 header('Content-Type: application/json');
@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $slot = trim($_POST['slot'] ?? ''); // Morning, Afternoon, Night
 
     if (!empty($medicine)) {
-        $message = "⏰ Medicine Reminder: It's time to take your " . htmlspecialchars($slot) . " dose of " . htmlspecialchars($medicine) . " (" . htmlspecialchars($dosage) . ").";
+        $message = "â° Medicine Reminder: It's time to take your " . htmlspecialchars($slot) . " dose of " . htmlspecialchars($medicine) . " (" . htmlspecialchars($dosage) . ").";
         
         try {
             $stmt = $mysqli->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
