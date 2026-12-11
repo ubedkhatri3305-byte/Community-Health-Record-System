@@ -483,20 +483,28 @@
   function maybeShowLoginLangPrompt() {
     if (!document.body) return;
     var params;
+    var hasParam = false;
     try {
       params = new URLSearchParams(window.location.search);
-    } catch (e) {
-      return;
-    }
-    if (params.get('lang_prompt') !== '1') return;
+      hasParam = params.get('lang_prompt') === '1';
+    } catch (e) {}
+
+    var alreadyPrompted = false;
+    try {
+      alreadyPrompted = !!localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chr_lang_prompted') === '1';
+    } catch (e) {}
+
+    if (!hasParam && alreadyPrompted) return;
 
     // Clean ?lang_prompt=1 from URL without reloading
-    try {
-      params.delete('lang_prompt');
-      var qs = params.toString();
-      var cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
-      window.history.replaceState({}, '', cleanUrl);
-    } catch (e) {}
+    if (hasParam) {
+      try {
+        params.delete('lang_prompt');
+        var qs = params.toString();
+        var cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+        window.history.replaceState({}, '', cleanUrl);
+      } catch (e) {}
+    }
 
     if (document.getElementById('chr-lang-login-popup')) return;
 
@@ -535,6 +543,7 @@
     closeBtn.setAttribute('aria-label', 'Close');
     closeBtn.style.cssText = 'border:none;background:transparent;font-size:15px;cursor:pointer;color:#64748b;padding:2px 6px;';
     closeBtn.addEventListener('click', function () {
+      try { localStorage.setItem('chr_lang_prompted', '1'); } catch (e) {}
       pop.remove();
     });
 
@@ -563,6 +572,7 @@
       var active = c.code === current;
       b.style.cssText = 'flex:1 1 auto;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (active ? '#0d9488' : '#cbd5e1') + ';background:' + (active ? '#0d9488' : '#f8fafc') + ';color:' + (active ? '#ffffff' : '#0f2530') + ';';
       b.addEventListener('click', function () {
+        try { localStorage.setItem('chr_lang_prompted', '1'); } catch (e) {}
         setLang(c.code);
         pop.remove();
       });

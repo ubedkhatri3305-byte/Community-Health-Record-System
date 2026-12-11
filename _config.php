@@ -17,7 +17,7 @@ if (ob_get_level() === 0) {
             }
             $pos = strripos($buffer, '</body>');
             if ($pos !== false) {
-                $tag = "\n<script src=\"assets/js/chr-i18n.js\" defer></script>\n";
+                $tag = "\n<script src=\"assets/js/chr-i18n.js?v=2\" defer></script>\n";
                 $buffer = substr_replace($buffer, $tag . substr($buffer, $pos), $pos);
             }
         }
