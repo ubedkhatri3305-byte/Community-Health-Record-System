@@ -25,6 +25,7 @@ if (!$app) {
 
 /* UPLOAD REPORT */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
     if (!empty($_FILES['report']['name'])) {
         if (!is_allowed_upload_extension($_FILES['report']['name'])) {
             $msg = "âŒ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
@@ -134,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post" enctype="multipart/form-data">
+            <?= chr_csrf_field() ?>
 
             <div class="file-box">
                 <input type="file" name="report" required>

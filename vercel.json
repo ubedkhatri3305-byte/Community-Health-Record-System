@@ -16,11 +16,41 @@
       "dest": "/api/index.php"
     },
     {
+      "src": "/manifest\\.json",
+      "headers": {
+        "Content-Type": "application/manifest+json; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "dest": "/manifest.json"
+    },
+    {
+      "src": "/sw\\.js",
+      "headers": {
+        "Content-Type": "application/javascript; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "dest": "/sw.js"
+    },
+    {
+      "src": "/\\.well-known/security\\.txt",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "dest": "/.well-known/security.txt"
+    },
+    {
       "src": "/assets/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff"
+      },
       "dest": "/assets/$1"
     },
     {
       "src": "/uploads/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff"
+      },
       "dest": "/uploads/$1"
     },
     {

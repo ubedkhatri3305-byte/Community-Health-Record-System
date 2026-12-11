@@ -31,6 +31,7 @@ if ($patients->num_rows === 0) {
 
 /* Handle prescription form submission */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
     $patient_id    = (int)($_POST['patient_id'] ?? 0);
     $medicine_name = trim($_POST['medicine_name'] ?? '');
     $dosage        = trim($_POST['dosage'] ?? '');
@@ -183,6 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" class="card" style="margin-top:20px;padding:30px;">
+        <?= chr_csrf_field() ?>
         <h2 style="margin-bottom:6px;">Patient Medicine Prescription</h2>
         <p style="color:var(--text-muted);font-size:13px;margin-bottom:22px;">
             Set dosages, food instructions, and automatic reminder hours (Morning, Afternoon, Night) for your patient.

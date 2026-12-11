@@ -60,6 +60,7 @@ while($row = $result->fetch_assoc()){
 
 /* ================= BOOK ================= */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
 
     $lab_id = (int)($_POST['lab_id'] ?? 0);
     $test = trim($_POST['test_name'] ?? '');
@@ -152,6 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </button>
 
 <form method="post">
+<?= chr_csrf_field() ?>
 
 <!-- ðŸ” SEARCH BOX -->
 <div style="position:relative;">

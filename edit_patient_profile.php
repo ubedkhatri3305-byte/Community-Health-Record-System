@@ -9,6 +9,7 @@ $error = "";
 
 /* ================= UPDATE PROFILE ================= */
 if (isset($_POST['update_profile'])) {
+    chr_verify_csrf();
 
     $name    = trim($_POST['name'] ?? '');
     $email   = trim($_POST['email'] ?? '');
@@ -52,6 +53,7 @@ if (isset($_POST['update_profile'])) {
 
 /* ================= CHANGE PASSWORD ================= */
 if (isset($_POST['change_password'])) {
+    chr_verify_csrf();
 
     $old_pass = $_POST['old_password'] ?? '';
     $new_pass = $_POST['new_password'] ?? '';
@@ -76,7 +78,10 @@ if (isset($_POST['change_password'])) {
             $stmt->bind_param("si", $hash, $patient['id']);
             $stmt->execute();
 
-            $msg = "âœ… Password changed successfully";
+            bump_session_version($mysqli, (int)$patient['id'], 'patient');
+            $_SESSION['session_version'] = (int)($_SESSION['session_version'] ?? 1) + 1;
+
+            $msg = "✅ Password changed successfully";
         }
     } catch (Throwable $e) {
         $error = "âŒ Error changing password: " . $e->getMessage();
@@ -119,6 +124,7 @@ if (isset($_POST['change_password'])) {
 
     <!-- UPDATE PROFILE -->
     <form method="post">
+        <?= chr_csrf_field() ?>
       <input class="input" name="name" placeholder="Full Name"
              value="<?= htmlspecialchars($patient['name']) ?>" required>
 
@@ -139,6 +145,7 @@ if (isset($_POST['change_password'])) {
     <!-- CHANGE PASSWORD -->
     <h3>Change Password</h3>
     <form method="post">
+        <?= chr_csrf_field() ?>
       <input class="input" type="password" name="old_password"
              placeholder="Old Password" required>
 

@@ -370,6 +370,7 @@ while ($r = $cal_res->fetch_assoc()) {
 <h3>ðŸ©º Mark Leave</h3>
 
 <form method="post" action="doctor_leave.php" style="display:flex;gap:10px;flex-wrap:wrap">
+  <?= chr_csrf_field() ?>
   <input type="date" name="leave_date" required>
   <input type="text" name="reason" placeholder="Reason (optional)">
   <button class="btn">Mark Leave</button>

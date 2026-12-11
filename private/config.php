@@ -10,12 +10,15 @@ if (ob_get_level() === 0) {
     ob_start();
 }
 
-// Security Headers
+// Security Headers (F7, F8, F9)
+@ini_set('expose_php', '0');
 if (!headers_sent()) {
+    @header_remove('X-Powered-By');
     header('X-Frame-Options: SAMEORIGIN');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Permissions-Policy: camera=(), microphone=()');
+    header('Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), magnetometer=(), geolocation=(self)');
+    header("Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
 }
 
 // Set standard timezone (Asia/Kolkata +05:30) for consistent timestamps across all environments
@@ -25,6 +28,14 @@ date_default_timezone_set('Asia/Kolkata');
 // On Vercel / Serverless, local filesystem sessions in /tmp are ephemeral and lost across invocations.
 // We implement an HMAC-SHA256 signed stateless session handler when running in serverless environments.
 $is_serverless = getenv('VERCEL') || getenv('AWS_LAMBDA_FUNCTION_NAME') || getenv('SERVERLESS') || !@is_writable(session_save_path());
+
+function chr_is_https(): bool {
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') return true;
+    if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https') return true;
+    if (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443) return true;
+    if (getenv('VERCEL') || getenv('VERCEL_ENV')) return true;
+    return false;
+}
 
 if (!class_exists('ServerlessCookieSessionHandler')) {
     class ServerlessCookieSessionHandler implements SessionHandlerInterface {
@@ -72,15 +83,16 @@ if (!class_exists('ServerlessCookieSessionHandler')) {
             $dataB64 = base64_encode($data);
             $signature = hash_hmac('sha256', $dataB64, $this->secret);
             $val = $dataB64 . '.' . $signature;
-            $params = session_get_cookie_params();
+            $issuedAt = isset($_SESSION['_issued_at']) ? (int)$_SESSION['_issued_at'] : time();
+            $absExpires = $issuedAt + 604800; // Absolute 7-day cap from login
             @setcookie(
                 $this->cookieName,
                 $val,
                 [
-                    'expires'  => time() + ($params['lifetime'] > 0 ? $params['lifetime'] : 604800),
+                    'expires'  => $absExpires,
                     'path'     => '/',
                     'domain'   => '',
-                    'secure'   => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+                    'secure'   => chr_is_https(),
                     'httponly' => true,
                     'samesite' => 'Lax'
                 ]
@@ -90,7 +102,18 @@ if (!class_exists('ServerlessCookieSessionHandler')) {
 
         public function destroy(string $id): bool {
             if (!headers_sent()) {
-                @setcookie($this->cookieName, '', time() - 3600, '/');
+                @setcookie(
+                    $this->cookieName,
+                    '',
+                    [
+                        'expires'  => time() - 3600,
+                        'path'     => '/',
+                        'domain'   => '',
+                        'secure'   => chr_is_https(),
+                        'httponly' => true,
+                        'samesite' => 'Lax'
+                    ]
+                );
             }
             unset($_COOKIE[$this->cookieName]);
             return true;
@@ -103,6 +126,13 @@ if (!class_exists('ServerlessCookieSessionHandler')) {
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = chr_is_https();
+    @ini_set('session.cookie_httponly', '1');
+    @ini_set('session.cookie_samesite', 'Lax');
+    @ini_set('session.cookie_secure', $isHttps ? '1' : '0');
+    @ini_set('session.use_strict_mode', '1');
+    @ini_set('session.use_only_cookies', '1');
+
     if ($is_serverless) {
         $secret = getenv('SESSION_SECRET');
         if ($secret === false || trim($secret) === '') {
@@ -110,9 +140,26 @@ if (session_status() === PHP_SESSION_NONE) {
             http_response_code(500);
             exit('Service temporarily unavailable.');
         }
+        // Prevent issuing a duplicate flag-less PHPSESSID when using chr_sess
+        @ini_set('session.use_cookies', '0');
         session_set_save_handler(new ServerlessCookieSessionHandler($secret), true);
+    } else {
+        session_set_cookie_params([
+            'lifetime' => 604800,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
     }
     session_start();
+
+    if (!empty($_SESSION['_issued_at']) && (time() - (int)$_SESSION['_issued_at']) > 604800) {
+        $_SESSION = [];
+        session_destroy();
+        session_start();
+    }
 }
 
 /* ================= DATABASE CONFIG ================= */
@@ -440,11 +487,40 @@ if ($connected) {
 $mysqli->set_charset("utf8mb4");
 @$mysqli->query("SET time_zone = '+05:30'");
 
-/* ================= AUTH HELPERS ================= */
+/* ================= AUTH & SESSION REVOCABILITY HELPERS ================= */
 
-// Ensure user is logged in
+function ensure_session_version_schema(mysqli $mysqli): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    foreach (['users', 'hospitals'] as $tbl) {
+        $c = @$mysqli->query("SHOW COLUMNS FROM `$tbl` LIKE 'session_version'");
+        if ($c && $c->num_rows === 0) {
+            @$mysqli->query("ALTER TABLE `$tbl` ADD COLUMN `session_version` INT NOT NULL DEFAULT 1");
+        }
+    }
+}
+
+function bump_session_version(mysqli $mysqli, int $userId, string $role): void {
+    ensure_session_version_schema($mysqli);
+    $tbl = ($role === 'hospital' || $role === 'laboratory') ? 'hospitals' : 'users';
+    $stmt = @$mysqli->prepare("UPDATE `$tbl` SET session_version = session_version + 1 WHERE id = ?");
+    if ($stmt) {
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+    }
+}
+
+// Ensure user is logged in (and session not revoked)
 function ensure_logged_in() {
+    global $mysqli;
     if (!isset($_SESSION['user_id'])) {
+        header("Location: index.php");
+        exit;
+    }
+    if (isset($mysqli) && $mysqli instanceof mysqli && current_user($mysqli) === null) {
+        $_SESSION = [];
+        @session_destroy();
         header("Location: index.php");
         exit;
     }
@@ -458,21 +534,22 @@ function ensure_role($role) {
     }
 }
 
-// Get logged-in user
+// Get logged-in user (rejects revoked session_version)
 function current_user($mysqli) {
     if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
         return null;
     }
+    ensure_session_version_schema($mysqli);
 
     if ($_SESSION['role'] === 'hospital' || $_SESSION['role'] === 'laboratory') {
         $stmt = $mysqli->prepare(
-            "SELECT id, name, email, type AS role, phone, address, open_time, close_time, latitude, longitude
+            "SELECT id, name, email, type AS role, phone, address, open_time, close_time, latitude, longitude, session_version
              FROM hospitals
              WHERE id=? LIMIT 1"
         );
     } else {
         $stmt = $mysqli->prepare(
-            "SELECT id, name, email, role, phone, address
+            "SELECT id, name, email, role, phone, address, session_version
              FROM users
              WHERE id=? LIMIT 1"
         );
@@ -480,7 +557,13 @@ function current_user($mysqli) {
 
     $stmt->bind_param("i", $_SESSION['user_id']);
     $stmt->execute();
-    return $stmt->get_result()->fetch_assoc();
+    $u = $stmt->get_result()->fetch_assoc();
+    if (!$u) return null;
+
+    if (isset($_SESSION['session_version']) && (int)$_SESSION['session_version'] !== (int)($u['session_version'] ?? 1)) {
+        return null;
+    }
+    return $u;
 }
 
 // Strict upload extension whitelist to block executable files (PHP, JS, HTML, etc.)
@@ -498,4 +581,29 @@ function can_access_patient_data(int $patientId, ?int $labId = null): bool {
     if ($role === 'patient' && $uid === $patientId) return true;
     if ($role === 'laboratory' && $labId !== null && $uid === $labId) return true;
     return false;
+}
+
+/* ================= CSRF PROTECTION HELPERS (F4) ================= */
+function chr_csrf_token(): string {
+    if (empty($_SESSION['_csrf_token'])) {
+        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['_csrf_token'];
+}
+
+function chr_csrf_field(): string {
+    return '<input type="hidden" name="_csrf_token" value="' . htmlspecialchars(chr_csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
+}
+
+function chr_rotate_csrf(): void {
+    $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+}
+
+function chr_verify_csrf(): void {
+    $sessionTok = $_SESSION['_csrf_token'] ?? '';
+    $postTok    = $_POST['_csrf_token'] ?? '';
+    if ($sessionTok === '' || $postTok === '' || !hash_equals($sessionTok, $postTok)) {
+        http_response_code(403);
+        exit('Invalid or expired form token. Please go back, refresh, and try again.');
+    }
 }

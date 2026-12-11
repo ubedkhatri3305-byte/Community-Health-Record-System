@@ -14,6 +14,7 @@ $countryRules = get_country_phone_rules();
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
 
     $name         = trim($_POST['name'] ?? '');
     $email        = trim($_POST['email'] ?? '');
@@ -112,6 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <?php endif; ?>
 
       <form method="post" style="margin-top:6px;" data-validate-auth="1">
+        <?= chr_csrf_field() ?>
         <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Full Name *</label>
         <input class="input" type="text" name="name" placeholder="John Doe" required />
 

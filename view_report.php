@@ -15,6 +15,7 @@ $uploadMsg = '';
 
 // Handle file replacement / re-upload if submitted
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['replacement_file']['name'])) {
+    chr_verify_csrf();
     $rec_id_post = (int)($_POST['record_id'] ?? 0);
     $rep_id_post = (int)($_POST['report_id'] ?? 0);
 
@@ -233,6 +234,7 @@ if (!$filePath && empty($fileBlob)) {
 
                 <!-- Re-upload Form for Patient/Owner -->
                 <form method="post" enctype="multipart/form-data" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left;">
+                    <?= chr_csrf_field() ?>
                     <input type="hidden" name="record_id" value="<?= (int)$recordInfo['id'] ?>">
                     <strong style="display:block;font-size:13px;color:#1e293b;margin-bottom:6px;">ðŸ”„ Restore / Re-upload Attachment:</strong>
                     <p style="font-size:12px;color:#64748b;margin:0 0 10px 0;">Upload your file (image or PDF) to permanently save and restore it into the database:</p>
@@ -249,6 +251,7 @@ if (!$filePath && empty($fileBlob)) {
 
                 <?php if ($role === 'laboratory' || $role === 'admin'): ?>
                 <form method="post" enctype="multipart/form-data" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left;">
+                    <?= chr_csrf_field() ?>
                     <input type="hidden" name="report_id" value="<?= (int)$reportInfo['id'] ?>">
                     <strong style="display:block;font-size:13px;color:#1e293b;margin-bottom:6px;">ðŸ”„ Re-upload Lab Report Document:</strong>
                     <input type="file" name="replacement_file" required style="font-size:13px;margin-bottom:10px;width:100%;" accept="image/*,application/pdf">

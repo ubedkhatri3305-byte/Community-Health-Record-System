@@ -6,6 +6,7 @@ $user = current_user($mysqli);
 $error = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
 
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -136,6 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" enctype="multipart/form-data">
+        <?= chr_csrf_field() ?>
 
       <input type="text" name="title" class="input" placeholder="Record Title" required>
 

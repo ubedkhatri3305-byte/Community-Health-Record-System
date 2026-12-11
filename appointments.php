@@ -24,6 +24,7 @@ while ($row = $res->fetch_assoc()) {
 
 /* ================= SAVE APPOINTMENT ================= */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
 
     $doctor_id   = (int)($_POST['doctor_id'] ?? 0);
     $hospital_id = (int)($_POST['hospital_id'] ?? 0);
@@ -169,6 +170,7 @@ while ($d = $doctors->fetch_assoc()) {
 <?php endif; ?>
 
 <form method="post">
+<?= chr_csrf_field() ?>
 
 <!-- ðŸ” SEARCH -->
 <label>Search Hospital (Type name or city)</label>

@@ -28,6 +28,7 @@ $msg_type = "error";
 
 /* ðŸ”¥ UPDATE PROFILE */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
     $name      = trim($_POST['name'] ?? '');
     $email     = trim($_POST['email'] ?? '');
     $phone     = trim($_POST['phone'] ?? '');
@@ -237,6 +238,7 @@ $hasCoords = !empty($data['latitude']) && !empty($data['longitude']);
     <?php endif; ?>
 
     <form method="post" id="profileForm">
+        <?= chr_csrf_field() ?>
 
         <label class="label">Facility Name *</label>
         <input type="text" name="name"

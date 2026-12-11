@@ -21,6 +21,7 @@ $hospital->execute();
 $hospitalData = $hospital->get_result()->fetch_assoc();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
 
     $name  = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -140,6 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <form method="post" enctype="multipart/form-data" data-validate-auth="1">
+<?= chr_csrf_field() ?>
 
 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Doctor Profile Photo</label>
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">

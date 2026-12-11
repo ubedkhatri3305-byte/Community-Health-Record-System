@@ -10,6 +10,7 @@ $msg = '';
 
 // Handle attachment re-upload / replacement
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['attachment']['name'])) {
+    chr_verify_csrf();
     if (!is_allowed_upload_extension($_FILES['attachment']['name'])) {
         $msg = "âŒ Invalid file type! Allowed: PDF, JPG, PNG, WEBP, GIF, DOC, DOCX, TXT.";
     } else {
@@ -143,6 +144,7 @@ if (!$record) {
           ðŸ”„ <?= !empty($record['file_path']) ? 'Replace or Re-upload Document' : 'Upload Document for this Record' ?>
         </summary>
         <form method="post" enctype="multipart/form-data" style="margin-top:12px;">
+          <?= chr_csrf_field() ?>
           <p style="font-size:12px;color:var(--text-secondary);margin:0 0 8px 0;">
             Select an image (JPG, PNG) or PDF report to save it permanently in the database:
           </p>

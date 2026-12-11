@@ -2,6 +2,9 @@
 require_once __DIR__ . '/private/config.php';
 ensure_logged_in();
 ensure_role('doctor');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    chr_verify_csrf();
+}
 
 $doctor_id = (int)$_SESSION['user_id'];
 $leave_date = trim($_POST['leave_date'] ?? '');

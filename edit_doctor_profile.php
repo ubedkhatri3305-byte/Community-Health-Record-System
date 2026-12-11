@@ -35,6 +35,7 @@ if ($res->num_rows > 0) {
 
 /* ================= UPDATE PROFILE ================= */
 if (isset($_POST['update_profile'])) {
+    chr_verify_csrf();
 
     try {
 
@@ -100,6 +101,7 @@ if (isset($_POST['update_profile'])) {
 
 /* ================= CHANGE PASSWORD ================= */
 if (isset($_POST['change_password'])) {
+    chr_verify_csrf();
 
     try {
 
@@ -130,7 +132,10 @@ if (isset($_POST['change_password'])) {
         $stmt->bind_param("si", $hash, $doctor['id']);
         $stmt->execute();
 
-        $msg = "âœ… Password updated";
+        bump_session_version($mysqli, (int)$doctor['id'], 'doctor');
+        $_SESSION['session_version'] = (int)($_SESSION['session_version'] ?? 1) + 1;
+
+        $msg = "✅ Password updated";
 
     } catch (Exception $e) {
         $error = "âŒ " . $e->getMessage();
@@ -173,6 +178,7 @@ if (isset($_POST['change_password'])) {
 
 <?php $curPic = !empty($profile['profile_pic']) ? $profile['profile_pic'] : 'assets/images/logo.png'; ?>
 <form method="post" enctype="multipart/form-data">
+<?= chr_csrf_field() ?>
 
 <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
     <img id="editDocPicPreview" src="<?= htmlspecialchars($curPic) ?>" alt="Doctor Photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #bfe3ed;box-shadow:var(--shadow-sm);">
@@ -203,6 +209,7 @@ if (isset($_POST['change_password'])) {
 <h3>Change Password</h3>
 
 <form method="post">
+<?= chr_csrf_field() ?>
 
 <input class="input" type="password" name="old_password" placeholder="Old Password" required>
 
