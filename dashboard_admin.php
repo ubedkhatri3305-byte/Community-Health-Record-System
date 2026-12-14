@@ -179,17 +179,44 @@ if ($bsRes) {
 </head>
 <body>
 
+<!-- ADMIN MENU BAR DRAWER -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleAdminSidebar(false)"></div>
+<aside class="patient-sidebar" id="adminSidebar" aria-label="Admin Menu">
+  <div class="sidebar-header">
+    <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">⚙️ CHR Admin Menu</div>
+    <button type="button" class="sidebar-close-btn" onclick="toggleAdminSidebar(false)" aria-label="Close Menu">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="hospital_add.php">➕ Add Hospital</a>
+    <a href="privacy_dpdp.php">🛡️ Privacy Policy</a>
+    <a href="delete_account.php" style="color:#b91c1c;">🗑️ Delete Account</a>
+    <a href="logout.php" class="sidebar-logout">🚪 Logout</a>
+  </nav>
+
+  <div class="card" style="padding:14px;margin-top:14px;">
+    <h3 class="header-title" style="font-size:0.95rem;">🔐 Single-Admin Login Settings</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Only one administrator account exists on this website.</p>
+    <form method="post">
+      <?= chr_csrf_field() ?>
+      <input type="hidden" name="admin_action" value="update_admin_creds">
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Admin Email</label>
+      <input class="input" type="email" name="admin_email" value="<?= htmlspecialchars($admin['email']) ?>" required>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">New Password (leave blank to keep current)</label>
+      <input class="input" type="password" name="admin_password" placeholder="Optional new strong password">
+      <button type="submit" class="btn">Update Admin Credentials</button>
+    </form>
+  </div>
+</aside>
+
 <div class="container">
 
 <div class="topbar">
-  <div class="brand">CHR Admin</div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button type="button" class="sidebar-toggle-btn" onclick="toggleAdminSidebar(true)">☰ Menu</button>
+    <div class="brand">CHR Admin</div>
+  </div>
   <div>
-    <span style="margin-right:12px;">
-      <?=htmlspecialchars($admin['name'])?>
-    </span>
-    <a href="privacy_dpdp.php" style="margin-right:10px;">🛡️ Privacy Policy</a>
-    <a href="delete_account.php" style="margin-right:10px;color:#b91c1c;">🗑️ Delete Account</a>
-    <a href="logout.php">Logout</a>
+    <span><?=htmlspecialchars($admin['name'])?></span>
   </div>
 </div>
 
@@ -261,22 +288,8 @@ if ($bsRes) {
 
 <div style="margin-top:20px;display:flex;gap:16px;flex-wrap:wrap;">
 
-<!-- LEFT COLUMN: ADMIN CREDENTIALS & FUTURE SUBSCRIPTION SETTINGS -->
+<!-- LEFT COLUMN: FUTURE SUBSCRIPTION SETTINGS -->
 <div style="flex:1;min-width:280px;display:flex;flex-direction:column;gap:16px;">
-  <div class="card">
-    <h3 class="header-title">🔐 Single-Admin Login Settings</h3>
-    <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Only one administrator account exists on this website.</p>
-    <form method="post">
-      <?= chr_csrf_field() ?>
-      <input type="hidden" name="admin_action" value="update_admin_creds">
-      <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:4px;">Admin Email</label>
-      <input class="input" type="email" name="admin_email" value="<?= htmlspecialchars($admin['email']) ?>" required>
-      <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:4px;">New Password (leave blank to keep current)</label>
-      <input class="input" type="password" name="admin_password" placeholder="Optional new strong password">
-      <button type="submit" class="btn">Update Admin Credentials</button>
-    </form>
-  </div>
-
   <div class="card">
     <h3 class="header-title">💳 Future Hospital Subscriptions &amp; Payments</h3>
     <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
@@ -384,5 +397,14 @@ if ($bsRes) {
 
 </div>
 
+<script>
+function toggleAdminSidebar(open) {
+  var sidebar = document.getElementById('adminSidebar');
+  var backdrop = document.getElementById('sidebarBackdrop');
+  if (!sidebar || !backdrop) return;
+  sidebar.classList.toggle('open', !!open);
+  backdrop.classList.toggle('open', !!open);
+}
+</script>
 </body>
 </html>
