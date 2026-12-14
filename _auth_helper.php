@@ -127,3 +127,95 @@ function chr_authenticate_login(mysqli $mysqli, string $email, string $password,
 
     return ['ok' => true, 'role' => $role];
 }
+
+/**
+ * Checks whether credentials belong to the single hidden administrator
+ * (configured via ADMIN_EMAIL / ADMIN_PASSWORD env vars or single admin row).
+ * Returns null if not an admin login attempt, or ['ok' => bool, 'error' => string].
+ */
+function chr_try_admin_login(mysqli $mysqli, string $email, string $password): ?array {
+    $emailTrim = trim($email);
+    if ($emailTrim === '' || $password === '') {
+        return null;
+    }
+
+    $envEmail = trim((string)(getenv('ADMIN_EMAIL') ?: ($_ENV['ADMIN_EMAIL'] ?? '')));
+    $envPass  = (string)(getenv('ADMIN_PASSWORD') ?: ($_ENV['ADMIN_PASSWORD'] ?? ''));
+    $envHash  = (string)(getenv('ADMIN_PASSWORD_HASH') ?: ($_ENV['ADMIN_PASSWORD_HASH'] ?? ''));
+
+    $isEnvAdminEmail = ($envEmail !== '' && strcasecmp($emailTrim, $envEmail) === 0);
+
+    ensure_session_version_schema($mysqli);
+    $stmt = @$mysqli->prepare("SELECT id, name, email, password, session_version FROM users WHERE email = ? AND role = 'admin' LIMIT 1");
+    $dbAdmin = null;
+    if ($stmt) {
+        $stmt->bind_param("s", $emailTrim);
+        $stmt->execute();
+        $dbAdmin = $stmt->get_result()->fetch_assoc();
+    }
+
+    if (!$isEnvAdminEmail && !$dbAdmin) {
+        return null;
+    }
+
+    $throttleErr = chr_check_login_throttle($mysqli, $emailTrim, 'admin');
+    if ($throttleErr !== null) {
+        return ['ok' => false, 'error' => $throttleErr];
+    }
+
+    $valid = false;
+    if ($isEnvAdminEmail) {
+        if ($envHash !== '' && password_verify($password, $envHash)) {
+            $valid = true;
+        } elseif ($envPass !== '' && hash_equals($envPass, $password)) {
+            $valid = true;
+        }
+    }
+    if (!$valid && $dbAdmin && password_verify($password, $dbAdmin['password'])) {
+        $valid = true;
+    }
+
+    if (!$valid) {
+        chr_record_login_failure($mysqli, $emailTrim, 'admin');
+        return ['ok' => false, 'error' => 'Invalid email or password.'];
+    }
+
+    chr_clear_login_failures($mysqli, $emailTrim, 'admin');
+
+    if (!$dbAdmin) {
+        // Ensure single admin row exists in users table
+        $existingAny = @$mysqli->query("SELECT id, name, session_version FROM users WHERE role = 'admin' LIMIT 1");
+        $anyRow = $existingAny ? $existingAny->fetch_assoc() : null;
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        if ($anyRow) {
+            $adminId = (int)$anyRow['id'];
+            $adminName = $anyRow['name'] ?: 'System Admin';
+            $sessVer = (int)($anyRow['session_version'] ?? 1);
+            $upd = $mysqli->prepare("UPDATE users SET email = ?, password = ? WHERE id = ?");
+            $upd->bind_param("ssi", $emailTrim, $hash, $adminId);
+            $upd->execute();
+        } else {
+            $ins = $mysqli->prepare("INSERT INTO users (name, email, password, role, session_version) VALUES ('System Admin', ?, ?, 'admin', 1)");
+            $ins->bind_param("ss", $emailTrim, $hash);
+            $ins->execute();
+            $adminId = (int)$ins->insert_id;
+            $adminName = 'System Admin';
+            $sessVer = 1;
+        }
+    } else {
+        $adminId = (int)$dbAdmin['id'];
+        $adminName = $dbAdmin['name'] ?: 'System Admin';
+        $sessVer = (int)($dbAdmin['session_version'] ?? 1);
+    }
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        @session_regenerate_id(true);
+    }
+    $_SESSION['user_id'] = $adminId;
+    $_SESSION['role'] = 'admin';
+    $_SESSION['name'] = $adminName;
+    $_SESSION['session_version'] = $sessVer;
+    $_SESSION['_issued_at'] = time();
+
+    return ['ok' => true, 'role' => 'admin'];
+}

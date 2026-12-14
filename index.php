@@ -21,11 +21,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $role     = $_POST['role'] ?? '';
 
-    if (empty($email) || empty($password) || empty($role)) {
+    if (empty($email) || empty($password)) {
         $msg = "❌ Please fill all fields!";
     } else {
         try {
-            $authRes = chr_authenticate_login($mysqli, $email, $password, $role);
+            $adminTry = chr_try_admin_login($mysqli, $email, $password);
+            if ($adminTry !== null) {
+                if ($adminTry['ok']) {
+                    chr_rotate_csrf();
+                    header("Location: dashboard_admin.php?lang_prompt=1");
+                    exit;
+                }
+                $msg = "❌ " . $adminTry['error'];
+            } elseif (empty($role)) {
+                $msg = "❌ Please fill all fields!";
+            } else {
+                $authRes = chr_authenticate_login($mysqli, $email, $password, $role);
             if ($authRes['ok']) {
                 chr_rotate_csrf();
                 if ($role === 'hospital') {
@@ -40,8 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header("Location: dashboard_patient.php?lang_prompt=1");
                 }
                 exit;
-            } else {
-                $msg = "❌ " . $authRes['error'];
+                } else {
+                    $msg = "❌ " . $authRes['error'];
+                }
             }
         } catch (Throwable $e) {
             error_log("Login error: " . $e->getMessage());
@@ -86,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input class="input" type="password" name="password" placeholder="••••••••" required>
 
 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Account Role</label>
-<select class="input" name="role" required>
+<select class="input" name="role">
     <option value="">Select your role...</option>
     <option value="patient">👤 Patient</option>
     <option value="doctor">🩺 Doctor</option>

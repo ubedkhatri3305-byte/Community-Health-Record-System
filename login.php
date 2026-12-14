@@ -9,7 +9,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $role     = $_POST['role'] ?? '';
 
-    if (empty($email) || empty($password) || empty($role)) {
+    if (empty($email) || empty($password)) {
+        header("Location: login.php?msg=" . urlencode("Please fill all fields"));
+        exit;
+    }
+
+    $adminTry = chr_try_admin_login($mysqli, $email, $password);
+    if ($adminTry !== null) {
+        if ($adminTry['ok']) {
+            chr_rotate_csrf();
+            header("Location: dashboard_admin.php?lang_prompt=1");
+            exit;
+        }
+        header("Location: login.php?msg=" . urlencode($adminTry['error']));
+        exit;
+    }
+
+    if (empty($role)) {
         header("Location: login.php?msg=" . urlencode("Please fill all fields"));
         exit;
     }
@@ -73,13 +89,12 @@ $msg = isset($_GET['msg']) ? urldecode($_GET['msg']) : '';
             <input class="input" type="password" name="password" placeholder="••••••••" required>
             
             <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Account Role</label>
-            <select class="input" name="role" required>
+            <select class="input" name="role">
                 <option value="">Select your role...</option>
                 <option value="patient">👤 Patient</option>
                 <option value="doctor">🩺 Doctor</option>
                 <option value="hospital">🏥 Hospital</option>
                 <option value="laboratory">🔬 Laboratory</option>
-                <option value="admin">⚙️ Admin</option>
             </select>
             
             <button class="btn" type="submit" style="margin-top:8px;">Sign In to Portal</button>

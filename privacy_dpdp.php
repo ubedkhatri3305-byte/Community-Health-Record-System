@@ -356,8 +356,15 @@ $t = $notices[$lang];
                             <div>
                                 <strong><?= htmlspecialchars($g['category']) ?></strong><br>
                                 <span style="color:var(--text-muted);"><?= htmlspecialchars($g['description']) ?></span>
+                                <?php if (!empty($g['admin_note'])): ?>
+                                    <div style="margin-top:4px;color:var(--primary-dark);font-size:12px;">
+                                        <strong>Admin Response:</strong> <?= htmlspecialchars($g['admin_note']) ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
-                            <span class="badge badge-pending"><?= htmlspecialchars(ucfirst($g['status'])) ?></span>
+                            <span class="badge <?= $g['status'] === 'resolved' ? 'badge-accepted' : 'badge-pending' ?>">
+                                <?= $g['status'] === 'in_review' ? 'Accepted (In Review)' : htmlspecialchars(ucfirst($g['status'])) ?>
+                            </span>
                         </div>
                     <?php endforeach; ?>
                 </div>
