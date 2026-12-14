@@ -82,9 +82,16 @@
     }
   }
 
+  function isLowBandwidth() {
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!conn) return false;
+    if (conn.saveData) return true;
+    return conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g';
+  }
+
   function prefetchUrl(href) {
     if (!isSafePrefetchHref(href)) return;
-    if (navigator.onLine === false) return;
+    if (navigator.onLine === false || isLowBandwidth()) return;
     var abs;
     try { abs = new URL(href, window.location.href).href; } catch (e) { return; }
     if (prefetched[abs]) return;

@@ -18,7 +18,7 @@ if (!defined('CHR_I18N_OB_STARTED')) {
             }
             $pos = strripos($buffer, '</body>');
             if ($pos !== false) {
-                $tag = "\n<script src=\"assets/js/chr-fast-ui.js?v=1\" defer></script>\n<script src=\"assets/js/chr-i18n.js?v=4\" defer></script>\n";
+                $tag = "\n<script src=\"assets/js/chr-fast-ui.js?v=2\" defer></script>\n<script src=\"assets/js/chr-i18n.js?v=4\" defer></script>\n";
                 $buffer = substr_replace($buffer, $tag . substr($buffer, $pos), $pos);
             }
         }
@@ -504,14 +504,35 @@ function initialize_chr_tables($mysqli) {
             ]
         ];
 
-        foreach ($migrations as $table => $columns) {
-            foreach ($columns as $col => $alterSql) {
-                try {
-                    $check = $mysqli->query("SHOW COLUMNS FROM `$table` LIKE '$col'");
-                    if ($check && $check->num_rows === 0) {
-                        $mysqli->query($alterSql);
+        // Batch-check existing columns in a single query instead of 13 sequential SHOW COLUMNS roundtrips
+        $existingCols = [];
+        $colRes = @$mysqli->query("
+            SELECT TABLE_NAME, COLUMN_NAME
+            FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME IN ('users', 'appointments', 'prescriptions', 'lab_reports', 'records')
+        ");
+        if ($colRes) {
+            while ($cr = $colRes->fetch_assoc()) {
+                $existingCols[$cr['TABLE_NAME'] . '.' . $cr['COLUMN_NAME']] = true;
+            }
+            foreach ($migrations as $table => $columns) {
+                foreach ($columns as $col => $alterSql) {
+                    if (empty($existingCols[$table . '.' . $col])) {
+                        try { $mysqli->query($alterSql); } catch (Throwable $e) {}
                     }
-                } catch (Throwable $e) {}
+                }
+            }
+        } else {
+            foreach ($migrations as $table => $columns) {
+                foreach ($columns as $col => $alterSql) {
+                    try {
+                        $check = $mysqli->query("SHOW COLUMNS FROM `$table` LIKE '$col'");
+                        if ($check && $check->num_rows === 0) {
+                            $mysqli->query($alterSql);
+                        }
+                    } catch (Throwable $e) {}
+                }
             }
         }
         if ($checkUsers && $checkPresc) {
@@ -591,8 +612,13 @@ function ensure_role($role) {
 
 // Get logged-in user (rejects revoked session_version)
 function current_user($mysqli) {
+    static $cache = [];
     if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
         return null;
+    }
+    $cacheKey = $_SESSION['role'] . ':' . (int)$_SESSION['user_id'];
+    if (array_key_exists($cacheKey, $cache)) {
+        return $cache[$cacheKey];
     }
     ensure_session_version_schema($mysqli);
 
@@ -618,17 +644,17 @@ function current_user($mysqli) {
     }
 
     if (!$stmt) {
-        return null;
+        return $cache[$cacheKey] = null;
     }
     $stmt->bind_param("i", $_SESSION['user_id']);
     $stmt->execute();
     $u = $stmt->get_result()->fetch_assoc();
-    if (!$u) return null;
+    if (!$u) return $cache[$cacheKey] = null;
 
     if (isset($_SESSION['session_version']) && (int)$_SESSION['session_version'] !== (int)($u['session_version'] ?? 1)) {
-        return null;
+        return $cache[$cacheKey] = null;
     }
-    return $u;
+    return $cache[$cacheKey] = $u;
 }
 
 // Strict upload extension whitelist to block executable files (PHP, JS, HTML, etc.)

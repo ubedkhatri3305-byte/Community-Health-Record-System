@@ -3,7 +3,7 @@
    Master Design System - Soft Icy-Teal Glassmorphic Medical Theme
    ========================================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+/* System-first font stack avoids render-blocking external font requests on slow networks */
 
 :root {
   /* Core Medical Teal-Cyan Palette */

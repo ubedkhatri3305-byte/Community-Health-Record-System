@@ -1,21 +1,54 @@
-const OFFLINE_CACHE = 'chr-offline-v1';
+const CACHE_NAME = 'chr-static-v2';
 const OFFLINE_URL = './offline.html';
+const PRECACHE_ASSETS = [
+  OFFLINE_URL,
+  './assets/css/styles.css',
+  './assets/js/chr-fast-ui.js',
+  './assets/js/chr-i18n.js',
+  './assets/images/logo.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(OFFLINE_CACHE).then((cache) => cache.addAll([OFFLINE_URL, './assets/images/logo.png']).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS).catch(() => {}))
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode === 'navigate') {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.indexOf('/assets/') !== -1) {
+    // Stale-while-revalidate: instant CSS/JS/image load on low internet
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(OFFLINE_URL))
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          const networkFetch = fetch(req).then((resp) => {
+            if (resp && resp.ok) {
+              cache.put(req, resp.clone()).catch(() => {});
+            }
+            return resp;
+          }).catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(OFFLINE_URL))
     );
   }
 });
